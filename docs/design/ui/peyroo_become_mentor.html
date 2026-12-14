@@ -53,6 +53,17 @@
       font-variant-numeric: tabular-nums;
     }
 
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
     .navbar-liquid-surface {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(255, 255, 255, 0.85) 100%);
       backdrop-filter: blur(28px) saturate(160%);
@@ -582,25 +593,6 @@
               </div>
             </div>
 
-            <!-- Mentoring Style -->
-            <div class="space-y-2 pt-2">
-              <label class="block text-xs font-bold text-[#2C1A11]">سبک راهبری ترجیحی شما:</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div class="p-3.5 rounded-xl bg-[#F9F5EE] border border-[#DFCFC0] text-right space-y-1">
-                  <span class="text-xs font-bold text-[#2C1A11] block">معمارانه و سقراطی</span>
-                  <p class="text-[10.5px] text-[#5E4131]">پرسیدن سوالات استراتژیک برای رسیدن خود منتی به راهکار بهینه سیستم.</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F9F5EE] border border-[#DFCFC0] text-right space-y-1">
-                  <span class="text-xs font-bold text-[#2C1A11] block">بازبینی عمیق کد (Hands-on)</span>
-                  <p class="text-[10.5px] text-[#5E4131]">بررسی مستقیم ریپازیتوری، الگوهای طراحی، تست‌پذیری و کلین کد.</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F9F5EE] border border-[#DFCFC0] text-right space-y-1">
-                  <span class="text-xs font-bold text-[#2C1A11] block">مسیر ارتقا و لیدرشیپ</span>
-                  <p class="text-[10.5px] text-[#5E4131]">نقشه راه تبدیل شدن به Staff Engineer و مدیریت ذی‌نفعان فنی.</p>
-                </div>
-              </div>
-            </div>
-
             <div class="flex justify-end pt-4">
               <button type="button" onclick="goToStep(2)" class="h-11 px-7 rounded-full bg-[#2C1A11] hover:bg-[#432A1C] text-white font-bold text-xs inline-flex items-center gap-2 transition-all shadow-xs cursor-pointer active:scale-98">
                 <span>مرحله بعد: سوابق ارشدیت و شرکت‌ها</span>
@@ -744,61 +736,96 @@
 
           <!-- STEP 3: DOMAIN SPECIALTIES & ARCHITECTURE TAGS -->
           <div id="wizard-step-3" class="space-y-6 hidden">
-            <div class="border-b border-[#DFCFC0]/60 pb-3">
-              <h2 class="text-xl font-black text-[#2C1A11]">حوزه‌های تخصصی و خوشه‌های معماری</h2>
-              <p class="text-xs text-[#5E4131] mt-1">تگ‌هایی را انتخاب کنید که منتی‌ها می‌توانند برای حل چالش‌ها و بازبینی کدهای آن به شما مراجعه کنند.</p>
+            <div class="border-b border-[#DFCFC0]/60 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h2 class="text-xl font-black text-[#2C1A11]">حوزه‌های تخصصی و مهارت‌های فنی</h2>
+                <p class="text-xs text-[#5E4131] mt-1">حوزه یا تخصص‌های دقیق خود را جستجو و انتخاب کنید. در صورت نبود یک فناوری جدید، می‌توانید آن را پیشنهاد دهید.</p>
+              </div>
+              <span id="bm-expertise-count-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F8FF] border border-[#8EC5FF] text-[11px] font-bold text-[#2C1A11] shrink-0 self-start sm:self-auto">
+                ۴ تخصص انتخاب‌شده (حداقل ۳ مورد)
+              </span>
             </div>
 
-            <div class="space-y-3">
-              <label class="block text-xs font-bold text-[#2C1A11]">انتخاب خوشه‌های تخصصی (حداقل ۳ مورد را انتخاب نمایید):</label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="distributed" checked class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">سیستم‌های توزیع‌شده</span>
-                  </div>
-                  <span class="text-[10px] text-[#5E4131]">Microservices</span>
-                </label>
+            <!-- Multi-Token Search Combobox + Taxonomy Explorer Toggle -->
+            <div class="space-y-3 relative z-20">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div id="bm-combobox-wrapper" class="relative flex-1 min-w-0">
+                  <div
+                    onclick="document.getElementById('bm-expertise-input').focus()"
+                    class="w-full min-h-[50px] px-3 py-1.5 rounded-[16px] bg-white border border-[#DFCFC0] focus-within:border-[#2C1A11] focus-within:ring-2 focus-within:ring-[#8EC5FF]/40 flex flex-wrap items-center gap-1.5 transition-all shadow-2xs cursor-text"
+                  >
+                    <svg width="20" height="20" class="w-5 h-5 text-[#5E4131] shrink-0 ml-1" viewBox="0 0 20 20" fill="none">
+                      <path d="M14.1667 8.75C14.1667 11.7415 11.7415 14.1667 8.75 14.1667C5.75846 14.1667 3.33333 11.7415 3.33333 8.75C3.33333 5.75846 5.75846 3.33333 8.75 3.33333C11.7415 3.33333 14.1667 5.75846 14.1667 8.75Z" stroke="#5E4131" stroke-width="1.4"/>
+                      <path d="M12.9167 12.9167L16.6667 16.6667" stroke="#5E4131" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
 
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="kafka" checked class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">معماری رویدادمحور</span>
-                  </div>
-                  <span class="text-[10px] text-[#5E4131]">Kafka / EDA</span>
-                </label>
+                    <div id="bm-selected-chips" class="flex flex-wrap items-center gap-1.5"></div>
 
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="postgres" checked class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">پایگاه داده رابطه‌ای</span>
+                    <input
+                      id="bm-expertise-input"
+                      type="text"
+                      autocomplete="off"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded="false"
+                      aria-controls="bm-expertise-autocomplete"
+                      oninput="handleBmInput(this.value)"
+                      onfocus="openBmAutocomplete()"
+                      onkeydown="handleBmKeydown(event)"
+                      placeholder="جستجو یا افزودن تخصص (مثلاً: React، PostgreSQL، Kubernetes، امنیت، Rust)..."
+                      class="flex-1 min-w-[160px] h-9 bg-transparent border-none outline-none text-xs text-[#2C1A11] placeholder:text-[#5E4131]/70 font-normal"
+                    />
                   </div>
-                  <span class="text-[10px] text-[#5E4131]">PostgreSQL Indexing</span>
-                </label>
 
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="golang" checked class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">همزمانی در Go</span>
-                  </div>
-                  <span class="text-[10px] text-[#5E4131]">Golang Concurrency</span>
-                </label>
+                  <!-- Solid Autocomplete Dropdown -->
+                  <div
+                    id="bm-expertise-autocomplete"
+                    role="listbox"
+                    aria-label="پیشنهاد تخصص‌های فنی"
+                    class="hidden absolute top-full mt-2 inset-x-0 z-40 bg-white border border-[#DFCFC0] rounded-[20px] shadow-2xl overflow-hidden text-right"
+                  ></div>
+                </div>
 
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="k8s" class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">کلاد نیتیو و دوآپس</span>
-                  </div>
-                  <span class="text-[10px] text-[#5E4131]">Kubernetes / SRE</span>
-                </label>
+                <button
+                  type="button"
+                  id="bm-explorer-toggle"
+                  onclick="toggleBmExplorer()"
+                  aria-expanded="false"
+                  aria-controls="bm-explorer-panel"
+                  class="h-[50px] px-4 rounded-[16px] bg-[#FBF8F4] hover:bg-[#F2E8DA] border border-[#DFCFC0] hover:border-[#2C1A11]/50 text-xs font-bold text-[#2C1A11] inline-flex items-center justify-between sm:justify-center gap-2 transition-all cursor-pointer shadow-2xs shrink-0"
+                >
+                  <span class="inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#5E4131]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="7" height="7" x="3" y="3" rx="1.5"/>
+                      <rect width="7" height="7" x="14" y="3" rx="1.5"/>
+                      <rect width="7" height="7" x="14" y="14" rx="1.5"/>
+                      <rect width="7" height="7" x="3" y="14" rx="1.5"/>
+                    </svg>
+                    <span>مرور همه ۸ حوزه و تخصص‌ها</span>
+                  </span>
+                  <svg id="bm-explorer-chevron" class="w-4 h-4 text-[#5E4131] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+              </div>
 
-                <label class="skill-tag-label flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#DFCFC0] hover:border-[#2C1A11] cursor-pointer transition-all">
-                  <div class="flex items-center gap-2">
-                    <input type="checkbox" name="skill-tags" value="java" class="accent-[#2C1A11]">
-                    <span class="text-xs font-bold text-[#2C1A11]">بک‌اند سازمانی</span>
-                  </div>
-                  <span class="text-[10px] text-[#5E4131]">Java / Spring Boot</span>
-                </label>
+              <!-- Expandable Solid Two-Column Taxonomy Explorer -->
+              <div
+                id="bm-explorer-panel"
+                class="hidden relative z-20 bg-[#FBF8F4] border border-[#DFCFC0] rounded-[20px] p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 shadow-xs"
+              >
+                <div id="bm-explorer-fields" class="md:col-span-5 space-y-1.5 border-b md:border-b-0 md:border-l border-[#DFCFC0]/80 pb-3 md:pb-0 md:pl-4"></div>
+                <div id="bm-explorer-skills" class="md:col-span-7 flex flex-col justify-between space-y-3"></div>
+              </div>
+
+              <!-- FR-005 Minimum Expertise Validation Box -->
+              <div id="bm-step3-error" class="hidden bg-rose-50 border border-rose-200 rounded-[14px] p-3 text-xs font-bold text-rose-800 flex items-center gap-2">
+                <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>برای تایید صلاحیت فنی (FR-005)، لطفاً حداقل ۳ حوزه یا مهارت تخصصی انتخاب یا پیشنهاد کنید.</span>
               </div>
             </div>
 
@@ -821,16 +848,32 @@
           <!-- STEP 4: PRICING, AVAILABILITY & 90% REVENUE CALCULATOR -->
           <div id="wizard-step-4" class="space-y-6 hidden">
             <div class="border-b border-[#DFCFC0]/60 pb-3">
-              <h2 class="text-xl font-black text-[#2C1A11]">تعرفه، مدل درآمدی و محاسبه‌گر سهم مربی</h2>
-              <p class="text-xs text-[#5E4131] mt-1">تعرفه هر نشست ۴۵ دقیقه‌ای را تعیین کنید. پیرو تنها ۱۰٪ کارمزد زیرساخت کسر کرده و ۹۰٪ مبلغ تماماً به شما تعلق دارد.</p>
+              <h2 class="text-xl font-black text-[#2C1A11]">تعرفه، مدت جلسه و محاسبه‌گر سهم مربی</h2>
+              <p class="text-xs text-[#5E4131] mt-1">مدت زمان پیش‌فرض و تعرفه هر نشست را تعیین کنید. پیرو تنها ۱۰٪ کارمزد زیرساخت کسر کرده و ۹۰٪ مبلغ تماماً به شما تعلق دارد.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
               
               <div class="col-span-1 md:col-span-6 space-y-4">
+                <div class="space-y-1.5">
+                  <label for="mentor-default-duration" class="block text-xs font-bold text-[#2C1A11]">مدت زمان پیش‌فرض هر نشست: <span class="text-red-500">*</span></label>
+                  <select
+                    id="mentor-default-duration"
+                    onchange="handleMentorDurationChange()"
+                    class="w-full h-11 px-3.5 rounded-[16px] bg-white border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11] transition-all cursor-pointer"
+                  >
+                    <option value="20">۲۰ دقیقه (پاسخ سریع / رفع اشکال)</option>
+                    <option value="30">۳۰ دقیقه (مشاوره کوتاه و هدفمند)</option>
+                    <option value="45" selected>۴۵ دقیقه (استاندارد پیرو)</option>
+                    <option value="60">۶۰ دقیقه (جلسه کامل یک‌ساعته)</option>
+                    <option value="90">۹۰ دقیقه (کارگاه عمیق / بازبینی کد)</option>
+                    <option value="120">۱۲۰ دقیقه (طراحی معماری جامع)</option>
+                  </select>
+                </div>
+
                 <div class="space-y-2">
                   <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی برای هر نشست ۴۵ دقیقه‌ای: <span class="text-red-500">*</span></label>
+                    <label id="mentor-fee-duration-label" for="mentor-fee-input" class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی برای هر نشست ۴۵ دقیقه‌ای: <span class="text-red-500">*</span></label>
                     
                   </div>
                   <div class="relative">
@@ -1078,8 +1121,24 @@
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div class="col-span-1 md:col-span-6 space-y-5">
+            <div class="space-y-1.5">
+              <label for="calc-duration-select" class="block text-xs font-bold text-[#2C1A11]">مدت زمان هر نشست مشاوره:</label>
+              <select
+                id="calc-duration-select"
+                onchange="updateStandaloneCalculator()"
+                class="w-full h-11 px-3.5 rounded-[14px] bg-white border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11] cursor-pointer"
+              >
+                <option value="20">۲۰ دقیقه (پاسخ سریع / رفع اشکال)</option>
+                <option value="30">۳۰ دقیقه (مشاوره کوتاه و هدفمند)</option>
+                <option value="45" selected>۴۵ دقیقه (استاندارد پیرو)</option>
+                <option value="60">۶۰ دقیقه (جلسه کامل یک‌ساعته)</option>
+                <option value="90">۹۰ دقیقه (کارگاه عمیق / بازبینی کد)</option>
+                <option value="120">۱۲۰ دقیقه (طراحی معماری جامع)</option>
+              </select>
+            </div>
+
             <div class="space-y-2">
-              <label class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی برای هر نشست ۴۵ دقیقه‌ای:</label>
+              <label id="calc-fee-duration-label" class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی برای هر نشست ۴۵ دقیقه‌ای:</label>
               <div class="flex items-center gap-3">
                 <input 
                   type="range" 
@@ -1598,6 +1657,9 @@
 
     function goToStep(step) {
       if (step < 1 || step > 5) return;
+      if (currentStep === 3 && step > 3 && !validateBmStep3()) {
+        return;
+      }
       currentStep = step;
 
       for (let i = 1; i <= 5; i++) {
@@ -1644,6 +1706,15 @@
       if (form) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    function handleMentorDurationChange() {
+      const select = document.getElementById('mentor-default-duration');
+      const label = document.getElementById('mentor-fee-duration-label');
+      const mins = select ? select.value : '45';
+      if (label) {
+        label.innerHTML = `تعرفه پیشنهادی برای هر نشست ${toPersianDigits(mins)} دقیقه‌ای: <span class="text-red-500">*</span>`;
+      }
+    }
+
     function recalculateMentorPayout(customFee = null) {
       const feeInput = document.getElementById('mentor-fee-input');
       const slider = document.getElementById('weekly-sessions-slider');
@@ -1675,8 +1746,15 @@
     function updateStandaloneCalculator() {
       const feeSlider = document.getElementById('calc-fee-slider');
       const sessionSlider = document.getElementById('calc-sessions-slider');
+      const durationSelect = document.getElementById('calc-duration-select');
+      const feeLabel = document.getElementById('calc-fee-duration-label');
       const feeDisplay = document.getElementById('calc-fee-display');
       const sessionDisplay = document.getElementById('calc-sessions-display');
+
+      const mins = durationSelect ? durationSelect.value : '45';
+      if (feeLabel) {
+        feeLabel.textContent = `تعرفه پیشنهادی برای هر نشست ${toPersianDigits(mins)} دقیقه‌ای:`;
+      }
 
       const fee = parseInt(feeSlider ? feeSlider.value : 400000) || 400000;
       const sessions = parseInt(sessionSlider ? sessionSlider.value : 4) || 4;
@@ -1702,6 +1780,10 @@
 
     function handleWizardSubmit(e) {
       e.preventDefault();
+      if (!validateBmStep3()) {
+        goToStep(3);
+        return;
+      }
       goToStep(5);
     }
 
@@ -1753,9 +1835,509 @@
       alert('تبریک! شبیه‌سازی تایید هیئت علمی با موفقیت انجام شد. اکنون می‌توانید وارد میز کار مربی شوید و اسلات‌های رزرو شده را مدیریت کنید.');
     }
 
+    // =========================================================================
+    // STEP 3: MULTI-EXPERTISE COMBOBOX, TAXONOMY EXPLORER & CUSTOM PROPOSALS
+    // =========================================================================
+    const BM_FIELDS_TAXONOMY = [
+      {
+        id: 'backend-distributed',
+        fa: 'بک‌اند و سیستم‌های توزیع‌شده',
+        en: 'Backend & Distributed Systems',
+        aliases: ['backend', 'distributed', 'بک اند', 'بک‌اند', 'توزیع شده', 'همروندی'],
+        skills: [
+          { id: 'distributed-systems', fa: 'سیستم‌های توزیع‌شده', en: 'Distributed Systems', aliases: ['distributed', 'توزیع شده', 'raft'] },
+          { id: 'golang', fa: 'Golang', en: 'Go', aliases: ['go', 'golang', 'گو', 'گولنگ', 'همزمانی'] },
+          { id: 'java-spring', fa: 'Java / Spring', en: 'Java & Spring Boot', aliases: ['java', 'spring', 'جاوا', 'اسپرینگ'] },
+          { id: 'microservices', fa: 'Microservices', en: 'Microservices', aliases: ['میکروسرویس', 'saga', 'outbox'] },
+          { id: 'kafka', fa: 'Kafka', en: 'Apache Kafka', aliases: ['کافکا', 'رویدادمحور', 'eda'] },
+          { id: 'grpc', fa: 'gRPC', en: 'gRPC & Protobuf', aliases: ['جی آر پی سی', 'protobuf'] }
+        ]
+      },
+      {
+        id: 'database-data',
+        fa: 'پایگاه داده و مهندسی داده',
+        en: 'Database & Data Engineering',
+        aliases: ['database', 'db', 'sql', 'دیتابیس', 'پایگاه داده', 'مهندسی داده'],
+        skills: [
+          { id: 'postgresql', fa: 'PostgreSQL', en: 'PostgreSQL', aliases: ['postgres', 'pg', 'پستگرس', 'sql'] },
+          { id: 'database-internals', fa: 'Database Internals', en: 'Database Internals', aliases: ['internals', 'اینترنالز', 'mvcc', 'wal'] },
+          { id: 'query-tuning', fa: 'Query Tuning', en: 'Query Tuning', aliases: ['کوئری', 'ایندکس', 'index'] },
+          { id: 'redis', fa: 'Redis', en: 'Redis', aliases: ['ردیس', 'کش', 'کشینگ'] },
+          { id: 'clickhouse', fa: 'ClickHouse', en: 'ClickHouse', aliases: ['کلیک هاوس', 'olap'] },
+          { id: 'apache-spark', fa: 'Apache Spark', en: 'Apache Spark', aliases: ['spark', 'اسپارک'] },
+          { id: 'data-pipelines', fa: 'Data Pipelines', en: 'Data Pipelines', aliases: ['پایپلاین داده', 'etl', 'airflow'] }
+        ]
+      },
+      {
+        id: 'cloud-sre',
+        fa: 'کلاد، دوآپس و قابلیت اطمینان',
+        en: 'Cloud, DevOps & SRE',
+        aliases: ['cloud', 'devops', 'sre', 'کلاد', 'ابر', 'دوآپس', 'زیرساخت'],
+        skills: [
+          { id: 'kubernetes', fa: 'Kubernetes', en: 'Kubernetes (K8s)', aliases: ['k8s', 'کوبرنتیز', 'helm'] },
+          { id: 'docker', fa: 'Docker', en: 'Docker', aliases: ['داکر', 'کانتینر'] },
+          { id: 'linux', fa: 'Linux', en: 'Linux Kernel', aliases: ['لینوکس', 'kernel'] },
+          { id: 'observability', fa: 'Observability', en: 'Observability', aliases: ['مانیتورینگ', 'prometheus', 'grafana'] },
+          { id: 'opentelemetry', fa: 'OpenTelemetry', en: 'OpenTelemetry', aliases: ['otel', 'tracing'] },
+          { id: 'devops', fa: 'DevOps', en: 'DevOps', aliases: ['دوآپس', 'دواپس'] },
+          { id: 'ci-cd', fa: 'CI/CD', en: 'CI/CD Pipelines', aliases: ['سی آی سی دی', 'gitlab'] },
+          { id: 'terraform', fa: 'Terraform', en: 'Terraform (IaC)', aliases: ['ترافرم', 'iac'] }
+        ]
+      },
+      {
+        id: 'frontend-web',
+        fa: 'فرانت‌اند و معماری وب',
+        en: 'Frontend & Web Architecture',
+        aliases: ['frontend', 'web', 'فرانت', 'فرانت‌اند', 'وب'],
+        skills: [
+          { id: 'react', fa: 'React', en: 'React.js', aliases: ['ریاکت', 'ری‌اکت', 'reactjs'] },
+          { id: 'nextjs', fa: 'Next.js', en: 'Next.js', aliases: ['نکست', 'ssr'] },
+          { id: 'typescript', fa: 'TypeScript', en: 'TypeScript', aliases: ['ts', 'تایپ اسکریپت', 'تایپ‌اسکریپت'] },
+          { id: 'design-systems', fa: 'Design Systems', en: 'Design Systems', aliases: ['دیزاین سیستم', 'tailwind', 'rtl'] },
+          { id: 'web-performance', fa: 'Web Performance', en: 'Web Performance', aliases: ['پرفورمنس وب', 'lcp'] },
+          { id: 'micro-frontends', fa: 'Micro-Frontends', en: 'Micro-Frontends', aliases: ['میکروفرانت‌اند'] }
+        ]
+      },
+      {
+        id: 'ai-ml',
+        fa: 'هوش مصنوعی، یادگیری ماشین و LLM',
+        en: 'AI, Machine Learning & MLOps',
+        aliases: ['ai', 'ml', 'llm', 'هوش مصنوعی', 'یادگیری ماشین', 'مدل زبانی'],
+        skills: [
+          { id: 'llm-engineering', fa: 'LLM Engineering', en: 'LLM Engineering', aliases: ['llm', 'ال‌ال‌ام', 'ایجنت', 'agent'] },
+          { id: 'rag', fa: 'RAG', en: 'RAG & Vector Search', aliases: ['رگ', 'vector db', 'qdrant'] },
+          { id: 'pytorch', fa: 'PyTorch', en: 'PyTorch', aliases: ['پایتورچ', 'deep learning'] },
+          { id: 'mlops', fa: 'MLOps', en: 'MLOps', aliases: ['ام‌ال‌اپس', 'serving'] },
+          { id: 'persian-nlp', fa: 'NLP فارسی', en: 'Persian NLP', aliases: ['nlp', 'پردازش زبان طبیعی'] },
+          { id: 'recommender-systems', fa: 'Recommender Systems', en: 'Recommender Systems', aliases: ['پیشنهادگر'] }
+        ]
+      },
+      {
+        id: 'security-appsec',
+        fa: 'امنیت نرم‌افزار و رمزنگاری',
+        en: 'Security, AppSec & DevSecOps',
+        aliases: ['security', 'appsec', 'امنیت', 'امنیت نرم‌افزار', 'رمزنگاری'],
+        skills: [
+          { id: 'appsec', fa: 'AppSec', en: 'Application Security', aliases: ['امنیت اپلیکیشن', 'devsecops'] },
+          { id: 'owasp', fa: 'OWASP', en: 'OWASP Top 10 & ASVS', aliases: ['اواسپ', 'xss', 'sqli'] },
+          { id: 'iam-oauth2', fa: 'IAM & OAuth2', en: 'IAM, OAuth2 & OIDC', aliases: ['oauth', 'oidc', 'jwt', 'احراز هویت'] },
+          { id: 'penetration-testing', fa: 'Penetration Testing', en: 'Penetration Testing', aliases: ['pentest', 'پنتست', 'تست نفوذ'] },
+          { id: 'cryptography', fa: 'Cryptography', en: 'Applied Cryptography', aliases: ['رمزنگاری', 'tls', 'kms'] },
+          { id: 'zero-trust', fa: 'Zero Trust', en: 'Zero Trust Architecture', aliases: ['زیرو تراست', 'mtls'] }
+        ]
+      },
+      {
+        id: 'mobile',
+        fa: 'توسعه موبایل',
+        en: 'Mobile Engineering',
+        aliases: ['mobile', 'android', 'ios', 'موبایل', 'اندروید'],
+        skills: [
+          { id: 'android-kotlin', fa: 'Android / Kotlin', en: 'Android & Kotlin', aliases: ['android', 'kotlin', 'اندروید', 'کاتلین'] },
+          { id: 'ios-swift', fa: 'iOS / Swift', en: 'iOS & SwiftUI', aliases: ['ios', 'swift', 'آی‌اواس', 'سوئیفت'] },
+          { id: 'flutter', fa: 'Flutter', en: 'Flutter & Dart', aliases: ['فلاتر', 'dart'] },
+          { id: 'react-native', fa: 'React Native', en: 'React Native', aliases: ['ریاکت نیتیو', 'ری‌اکت نیتیو'] },
+          { id: 'mobile-architecture', fa: 'Mobile Architecture', en: 'Mobile Architecture', aliases: ['معماری موبایل'] }
+        ]
+      },
+      {
+        id: 'leadership-arch',
+        fa: 'معماری سیستم و راهبری فنی',
+        en: 'System Architecture & Tech Leadership',
+        aliases: ['architecture', 'leadership', 'معماری', 'راهبری فنی', 'مدیریت فنی'],
+        skills: [
+          { id: 'system-design', fa: 'System Design', en: 'System Design', aliases: ['سیستم دیزاین', 'طراحی سیستم'] },
+          { id: 'ddd', fa: 'DDD', en: 'Domain-Driven Design', aliases: ['دامنه محور', 'clean architecture'] },
+          { id: 'engineering-management', fa: 'Engineering Management', en: 'Engineering Management', aliases: ['مدیریت فنی', 'tech lead'] },
+          { id: 'staff-career', fa: 'Staff+ Career', en: 'Staff+ & Senior Career', aliases: ['ارتقای شغلی', 'staff'] },
+          { id: 'code-review-adr', fa: 'Code Review & ADR', en: 'Code Review & ADR', aliases: ['بازبینی کد', 'adr'] }
+        ]
+      }
+    ];
+
+    const BM_FIELD_MAP = {};
+    const BM_SKILL_MAP = {};
+    BM_FIELDS_TAXONOMY.forEach(f => {
+      BM_FIELD_MAP[f.id] = f;
+      f.skills.forEach(s => {
+        BM_SKILL_MAP[s.id] = { ...s, fieldId: f.id, fieldFa: f.fa };
+      });
+    });
+
+    const bmSelectedSkills = ['distributed-systems', 'kafka', 'postgresql', 'golang'];
+    const bmCustomProposals = [];
+    let bmExplorerOpen = false;
+    let bmActiveFieldId = BM_FIELDS_TAXONOMY[0].id;
+    let bmOptions = [];
+    let bmActiveOptionIdx = -1;
+
+    function bmEscapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function bmNormalizeText(str) {
+      if (!str) return '';
+      return String(str)
+        .toLowerCase()
+        .replace(/[ي]/g, 'ی')
+        .replace(/[ى]/g, 'ی')
+        .replace(/[ك]/g, 'ک')
+        .replace(/[ة]/g, 'ه')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[\u200c\-_./]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function bmMatches(target, query) {
+      const nq = bmNormalizeText(query);
+      if (!nq) return true;
+      const nt = bmNormalizeText(target);
+      return nt.includes(nq) || nt.replace(/\s+/g, '').includes(nq.replace(/\s+/g, ''));
+    }
+
+    function validateBmStep3() {
+      const total = bmSelectedSkills.length + bmCustomProposals.length;
+      const errBox = document.getElementById('bm-step3-error');
+      const ok = total >= 3;
+      if (errBox) errBox.classList.toggle('hidden', ok);
+      if (!ok) {
+        const input = document.getElementById('bm-expertise-input');
+        if (input) input.focus();
+      }
+      return ok;
+    }
+
+    function renderBmSelectionState() {
+      const chipsEl = document.getElementById('bm-selected-chips');
+      const badgeEl = document.getElementById('bm-expertise-count-badge');
+      const errBox = document.getElementById('bm-step3-error');
+      const total = bmSelectedSkills.length + bmCustomProposals.length;
+
+      if (chipsEl) {
+        const canonicalHtml = bmSelectedSkills.map(id => {
+          const s = BM_SKILL_MAP[id];
+          if (!s) return '';
+          return `
+            <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#F3F8FF] border border-[#8EC5FF] text-[#2C1A11] text-[11px] font-bold shrink-0">
+              <span>${bmEscapeHtml(s.fa)}</span>
+              <button type="button" onclick="event.stopPropagation(); toggleBmSkill('${s.id}')" class="w-4 h-4 rounded-full hover:bg-[#8EC5FF]/35 inline-flex items-center justify-center cursor-pointer" aria-label="حذف ${bmEscapeHtml(s.fa)}">
+                <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+              </button>
+            </span>
+          `;
+        }).join('');
+
+        const customHtml = bmCustomProposals.map((label, idx) => `
+          <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#F5E9CF] border border-amber-300 text-[#79551F] text-[11px] font-bold shrink-0">
+            <span>${bmEscapeHtml(label)}</span>
+            <span class="text-[9.5px] bg-white/80 px-1.5 py-0.5 rounded-full">پیشنهادی • در انتظار بررسی</span>
+            <button type="button" onclick="event.stopPropagation(); removeBmCustomProposal(${idx})" class="w-4 h-4 rounded-full hover:bg-amber-200/70 inline-flex items-center justify-center cursor-pointer" aria-label="حذف ${bmEscapeHtml(label)}">
+              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </span>
+        `).join('');
+
+        chipsEl.innerHTML = canonicalHtml + customHtml;
+      }
+
+      if (badgeEl) {
+        if (total >= 3) {
+          badgeEl.textContent = `${toPersianDigits(total)} تخصص انتخاب‌شده (حداقل ۳ مورد تکمیل شد)`;
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 shrink-0 self-start sm:self-auto';
+        } else {
+          badgeEl.textContent = `${toPersianDigits(total)} از حداقل ۳ تخصص انتخاب‌شده`;
+          badgeEl.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5E9CF] border border-amber-300 text-[11px] font-bold text-[#79551F] shrink-0 self-start sm:self-auto';
+        }
+      }
+
+      if (errBox && total >= 3) {
+        errBox.classList.add('hidden');
+      }
+
+      if (bmExplorerOpen) {
+        renderBmExplorer();
+      }
+    }
+
+    function toggleBmSkill(skillId) {
+      const idx = bmSelectedSkills.indexOf(skillId);
+      if (idx === -1) bmSelectedSkills.push(skillId);
+      else bmSelectedSkills.splice(idx, 1);
+      renderBmSelectionState();
+      const dropdown = document.getElementById('bm-expertise-autocomplete');
+      if (dropdown && !dropdown.classList.contains('hidden')) {
+        renderBmAutocomplete();
+      }
+    }
+
+    function addBmCustomProposal(rawLabel) {
+      const label = (rawLabel || '').replace(/[<>]/g, '').trim();
+      if (!label) return;
+      const nLabel = bmNormalizeText(label);
+      const exactCanonical = Object.values(BM_SKILL_MAP).find(s =>
+        bmNormalizeText(s.fa) === nLabel || bmNormalizeText(s.en) === nLabel
+      );
+      if (exactCanonical) {
+        if (!bmSelectedSkills.includes(exactCanonical.id)) {
+          bmSelectedSkills.push(exactCanonical.id);
+        }
+      } else if (!bmCustomProposals.some(p => bmNormalizeText(p) === nLabel)) {
+        bmCustomProposals.push(label);
+      }
+      renderBmSelectionState();
+    }
+
+    function removeBmCustomProposal(idx) {
+      bmCustomProposals.splice(idx, 1);
+      renderBmSelectionState();
+    }
+
+    function openBmAutocomplete() {
+      renderBmAutocomplete();
+    }
+
+    function closeBmAutocomplete() {
+      const dropdown = document.getElementById('bm-expertise-autocomplete');
+      const input = document.getElementById('bm-expertise-input');
+      if (dropdown) dropdown.classList.add('hidden');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      bmActiveOptionIdx = -1;
+    }
+
+    function renderBmAutocomplete() {
+      const input = document.getElementById('bm-expertise-input');
+      const dropdown = document.getElementById('bm-expertise-autocomplete');
+      if (!input || !dropdown) return;
+
+      const q = input.value.trim();
+      const allSkills = Object.values(BM_SKILL_MAP);
+      const matchedSkills = q
+        ? allSkills.filter(s => bmMatches(s.fa, q) || bmMatches(s.en, q) || bmMatches(s.fieldFa, q) || s.aliases.some(a => bmMatches(a, q))).slice(0, 7)
+        : allSkills.slice(0, 6);
+
+      const nq = bmNormalizeText(q);
+      const hasExactSkill = nq && allSkills.some(s => bmNormalizeText(s.fa) === nq || bmNormalizeText(s.en) === nq);
+
+      bmOptions = [];
+      let rowsHtml = '<div class="max-h-[280px] overflow-y-auto divide-y divide-[#DFCFC0]/50">';
+
+      if (matchedSkills.length > 0) {
+        rowsHtml += '<div class="py-1.5">';
+        rowsHtml += `<div class="px-3.5 py-1 text-[10.5px] font-bold text-[#5E4131]">${q ? 'تخصص‌های منطبق در درخت پیرو' : 'تخصص‌های پرکاربرد برای مربی‌گری'}</div>`;
+        matchedSkills.forEach(skill => {
+          const idx = bmOptions.length;
+          bmOptions.push({ type: 'skill', id: skill.id });
+          const isSelected = bmSelectedSkills.includes(skill.id);
+          const isActive = idx === bmActiveOptionIdx;
+          rowsHtml += `
+            <button
+              type="button"
+              role="option"
+              aria-selected="${isActive ? 'true' : 'false'}"
+              onclick="selectBmOption(${idx})"
+              class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right cursor-pointer transition-colors ${isActive ? 'bg-[#F3F8FF]' : 'hover:bg-[#FBF8F4]'}"
+            >
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#2C1A11] truncate">${bmEscapeHtml(skill.fa)}</div>
+                <div class="text-[10.5px] text-[#5E4131] truncate">${bmEscapeHtml(skill.fieldFa)}${skill.en !== skill.fa ? ' • ' + bmEscapeHtml(skill.en) : ''}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isSelected ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E8DA] text-[#2C1A11]'}">
+                ${isSelected ? 'انتخاب‌شده' : '+ افزودن'}
+              </span>
+            </button>
+          `;
+        });
+        rowsHtml += '</div>';
+      }
+
+      if (q && !hasExactSkill) {
+        const idx = bmOptions.length;
+        bmOptions.push({ type: 'custom', label: q });
+        const isActive = idx === bmActiveOptionIdx;
+        rowsHtml += `
+          <div class="py-1.5">
+            <button
+              type="button"
+              role="option"
+              aria-selected="${isActive ? 'true' : 'false'}"
+              onclick="selectBmOption(${idx})"
+              class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right cursor-pointer transition-colors ${isActive ? 'bg-[#F3F8FF]' : 'bg-[#FFF9EE] hover:bg-[#F5E9CF]/70'}"
+            >
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#2C1A11] truncate">+ پیشنهاد افزودن تخصص جدید «${bmEscapeHtml(q)}»</div>
+                <div class="text-[10.5px] text-[#79551F]">به عنوان تخصص پیشنهادی (در انتظار بررسی مدیر) به نمایه شما افزوده می‌شود</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F5E9CF] border border-amber-300 text-[#79551F] text-[10px] font-bold shrink-0">پیشنهاد جدید</span>
+            </button>
+          </div>
+        `;
+      }
+
+      rowsHtml += '</div>';
+
+      if (bmOptions.length === 0) {
+        dropdown.classList.add('hidden');
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      dropdown.innerHTML = rowsHtml;
+      dropdown.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function selectBmOption(idx) {
+      const opt = bmOptions[idx];
+      const input = document.getElementById('bm-expertise-input');
+      if (!opt) return;
+      if (opt.type === 'skill') {
+        toggleBmSkill(opt.id);
+      } else if (opt.type === 'custom') {
+        addBmCustomProposal(opt.label);
+      }
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      bmActiveOptionIdx = -1;
+      renderBmAutocomplete();
+    }
+
+    function handleBmInput() {
+      bmActiveOptionIdx = -1;
+      renderBmAutocomplete();
+    }
+
+    function handleBmKeydown(e) {
+      const input = document.getElementById('bm-expertise-input');
+      const dropdown = document.getElementById('bm-expertise-autocomplete');
+      const isOpen = dropdown && !dropdown.classList.contains('hidden');
+
+      if (e.key === 'Backspace' && input && !input.value) {
+        if (bmCustomProposals.length > 0) {
+          bmCustomProposals.pop();
+          renderBmSelectionState();
+          return;
+        }
+        if (bmSelectedSkills.length > 0) {
+          bmSelectedSkills.pop();
+          renderBmSelectionState();
+          return;
+        }
+      }
+
+      if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        openBmAutocomplete();
+        return;
+      }
+      if (!isOpen) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        bmActiveOptionIdx = (bmActiveOptionIdx + 1) % bmOptions.length;
+        renderBmAutocomplete();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        bmActiveOptionIdx = (bmActiveOptionIdx - 1 + bmOptions.length) % bmOptions.length;
+        renderBmAutocomplete();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (bmActiveOptionIdx >= 0 && bmOptions[bmActiveOptionIdx]) {
+          selectBmOption(bmActiveOptionIdx);
+        } else if (bmOptions.length > 0) {
+          selectBmOption(0);
+        }
+      } else if (e.key === 'Escape') {
+        closeBmAutocomplete();
+      }
+    }
+
+    function toggleBmExplorer() {
+      const panel = document.getElementById('bm-explorer-panel');
+      const toggle = document.getElementById('bm-explorer-toggle');
+      const chevron = document.getElementById('bm-explorer-chevron');
+      if (!panel) return;
+      bmExplorerOpen = !bmExplorerOpen;
+      panel.classList.toggle('hidden', !bmExplorerOpen);
+      if (toggle) toggle.setAttribute('aria-expanded', bmExplorerOpen ? 'true' : 'false');
+      if (chevron) chevron.classList.toggle('rotate-180', bmExplorerOpen);
+      if (bmExplorerOpen) renderBmExplorer();
+    }
+
+    function setBmExplorerField(fieldId) {
+      bmActiveFieldId = fieldId;
+      renderBmExplorer();
+    }
+
+    function renderBmExplorer() {
+      const fieldsCol = document.getElementById('bm-explorer-fields');
+      const skillsCol = document.getElementById('bm-explorer-skills');
+      if (!fieldsCol || !skillsCol) return;
+
+      fieldsCol.innerHTML = '<div class="text-[11px] font-bold text-[#5E4131] px-2 pb-1">۱. انتخاب حوزه تخصصی</div>' +
+        BM_FIELDS_TAXONOMY.map(f => {
+          const active = f.id === bmActiveFieldId;
+          const selectedCount = f.skills.filter(s => bmSelectedSkills.includes(s.id)).length;
+          return `
+            <button
+              type="button"
+              onclick="setBmExplorerField('${f.id}')"
+              class="w-full px-3 py-2 rounded-[14px] text-right flex items-center justify-between gap-2 transition-all cursor-pointer ${active ? 'bg-white border border-[#2C1A11] text-[#2C1A11] font-bold shadow-2xs' : 'bg-transparent hover:bg-white/80 border border-transparent text-[#5E4131] font-medium'}"
+            >
+              <span class="text-xs truncate">${bmEscapeHtml(f.fa)}</span>
+              <span class="text-[10.5px] px-2 py-0.5 rounded-full font-bold shrink-0 ${selectedCount > 0 ? 'bg-[#8EC5FF]/35 text-[#2C1A11]' : 'bg-[#EFE3D5]/80 text-[#5E4131]'}">
+                ${toPersianDigits(selectedCount)}/${toPersianDigits(f.skills.length)}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+      const activeField = BM_FIELD_MAP[bmActiveFieldId] || BM_FIELDS_TAXONOMY[0];
+      skillsCol.innerHTML = `
+        <div class="space-y-3">
+          <div class="pb-2 border-b border-[#DFCFC0]/70">
+            <div class="text-xs sm:text-sm font-extrabold text-[#2C1A11]">${bmEscapeHtml(activeField.fa)}</div>
+            <div class="text-[10.5px] text-[#5E4131]">${bmEscapeHtml(activeField.en)} • مهارت‌های مورد نظر خود را انتخاب کنید</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${activeField.skills.map(s => {
+              const selected = bmSelectedSkills.includes(s.id);
+              return `
+                <button
+                  type="button"
+                  onclick="toggleBmSkill('${s.id}')"
+                  class="h-9 px-3 rounded-[12px] text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${selected ? 'bg-[#F3F8FF] border-2 border-[#8EC5FF] text-[#2C1A11] font-bold shadow-2xs' : 'bg-white border border-[#DFCFC0] hover:border-[#2C1A11] text-[#2C1A11] font-medium'}"
+                >
+                  ${selected ? '<svg class="w-3.5 h-3.5 text-[#2C1A11]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                  <span>${bmEscapeHtml(s.fa)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('bm-combobox-wrapper');
+      if (wrap && !wrap.contains(e.target)) closeBmAutocomplete();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeBmAutocomplete();
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       handleProvinceChange();
       recalculateMentorPayout();
+      renderBmSelectionState();
     });
   </script>
 

@@ -42,7 +42,8 @@ scratch/
 # Presentation deliverables (local presentation slides & materials)
 docs/presentation/
 
-# Build & Cache Placeholders (Technology-Neutral)
+# Dependencies & Build Artifacts
+node_modules/
 dist/
 build/
 out/

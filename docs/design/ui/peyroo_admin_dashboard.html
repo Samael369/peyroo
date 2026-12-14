@@ -301,6 +301,7 @@
             <button type="button" onclick="switchAdminTab('ledger'); toggleMobileMenu(true)" class="w-full text-right text-xs font-bold text-[#2C1A11] py-2 px-3 rounded-[12px] bg-white border border-[#DFCFC0]">۲. دفترکل مالی و کارمزد ۱۰٪ (FR-028)</button>
             <button type="button" onclick="switchAdminTab('bookings'); toggleMobileMenu(true)" class="w-full text-right text-xs font-bold text-[#2C1A11] py-2 px-3 rounded-[12px] bg-white border border-[#DFCFC0]">۳. رهگیری سراسری رزروها (FR-029)</button>
             <button type="button" onclick="switchAdminTab('vetting'); toggleMobileMenu(true)" class="w-full text-right text-xs font-bold text-[#2C1A11] py-2 px-3 rounded-[12px] bg-white border border-[#DFCFC0]">۴. صف داوری مربیان و لاگ ممیزی</button>
+            <button type="button" onclick="switchAdminTab('taxonomy'); toggleMobileMenu(true)" class="w-full text-right text-xs font-bold text-[#2C1A11] py-2 px-3 rounded-[12px] bg-white border border-[#DFCFC0]">۵. حوزه‌ها و تخصص‌ها (Taxonomy)</button>
           </div>
 
           <div class="pt-2 border-t border-[#DFCFC0]/70 space-y-2">
@@ -377,11 +378,11 @@
       </div>
     </section>
 
-    <!-- MAIN 4-TAB GOVERNANCE SHELL -->
+    <!-- MAIN 5-TAB GOVERNANCE SHELL -->
     <section class="liquid-glass-card rounded-[28px] sm:rounded-[32px] p-4 sm:p-7 md:p-8 space-y-6">
 
       <!-- Tab Navigation Strip -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 border-b border-[#DFCFC0]/70 pb-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 border-b border-[#DFCFC0]/70 pb-5">
         <button
           type="button"
           id="admin-tab-users"
@@ -447,6 +448,23 @@
             <span class="truncate">داوری مربیان و ممیزی</span>
           </span>
           <span id="tab-badge-vetting" class="px-2 py-0.5 rounded-full bg-[#EFE3D5] text-[#2C1A11] text-[11px] font-bold shrink-0">۲</span>
+        </button>
+
+        <button
+          type="button"
+          id="admin-tab-taxonomy"
+          onclick="switchAdminTab('taxonomy')"
+          class="h-11 px-3.5 rounded-[16px] bg-white border border-[#DFCFC0] hover:border-[#2C1A11] text-[#5E4131] hover:text-[#2C1A11] font-semibold text-xs sm:text-[13px] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+        >
+          <span class="inline-flex items-center gap-2 truncate">
+            <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span class="truncate">حوزه‌ها و تخصص‌ها</span>
+          </span>
+          <span id="tab-badge-taxonomy" class="px-2 py-0.5 rounded-full bg-[#EFE3D5] text-[#2C1A11] text-[11px] font-bold shrink-0">۳</span>
         </button>
       </div>
 
@@ -619,7 +637,7 @@
         <div class="bg-[#FBF8F4] border border-[#DFCFC0] rounded-[20px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-start sm:items-center gap-3">
             <div class="w-9 h-9 rounded-[12px] bg-[#2C1A11] text-[#8EC5FF] flex items-center justify-center shrink-0">
-              <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="18" height="18" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
@@ -739,6 +757,166 @@
         </div>
       </div>
 
+      <!-- ======================================================== -->
+      <!-- TAB 5: TAXONOMY GOVERNANCE & PROPOSALS                   -->
+      <!-- ======================================================== -->
+      <div id="panel-admin-taxonomy" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#2C1A11] leading-[1.5]">
+              حاکمیت درخت تخصص‌ها و صف بررسی پیشنهادهای مربیان
+            </h2>
+            <p class="text-xs text-[#5E4131] leading-[1.8]">
+              تأیید، ادغام با عنوان رسمی یا رد تخصص‌های پیشنهادی مربیان (۸ حوزه اصلی و ۴۹+ تخصص دوزبانه) و مدیریت مترادف‌های جستجو.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="admin-toggle-new-skill-btn"
+            onclick="toggleNewExpertiseForm()"
+            class="h-10 px-4 rounded-full bg-[#2C1A11] hover:bg-[#3F2A1E] text-white text-xs font-bold transition-colors inline-flex items-center gap-2 self-start md:self-auto shrink-0 cursor-pointer"
+          >
+            <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>افزودن تخصص رسمی جدید</span>
+          </button>
+        </div>
+
+        <!-- Collapsible Inline Form: Create Canonical Expertise -->
+        <form
+          id="admin-new-expertise-form"
+          onsubmit="createCanonicalExpertise(event)"
+          class="hidden bg-white rounded-[22px] border border-[#DFCFC0] p-4 sm:p-5 space-y-4"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-[#DFCFC0]/70 pb-3">
+            <h3 class="text-sm font-extrabold text-[#2C1A11]">تعریف تخصص رسمی جدید در دسته‌بندی پیرو</h3>
+            <button
+              type="button"
+              onclick="toggleNewExpertiseForm(true)"
+              class="text-xs font-semibold text-[#5E4131] hover:text-[#2C1A11] cursor-pointer"
+            >
+              بستن فرم
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="space-y-1.5">
+              <label for="admin-new-skill-fa" class="block font-bold text-[#2C1A11]">عنوان فارسی *</label>
+              <input
+                type="text"
+                id="admin-new-skill-fa"
+                placeholder="مثال: معماری رویدادمحور"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-[#2C1A11]"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="admin-new-skill-en" class="block font-bold text-[#2C1A11]">عنوان انگلیسی رسمی *</label>
+              <input
+                type="text"
+                id="admin-new-skill-en"
+                dir="ltr"
+                placeholder="e.g. Event-Driven Architecture"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-left font-mono text-[#2C1A11]"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="admin-new-skill-field" class="block font-bold text-[#2C1A11]">حوزه تخصصی مادر *</label>
+              <select
+                id="admin-new-skill-field"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-[#2C1A11]"
+              ></select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="admin-new-skill-aliases" class="block font-bold text-[#2C1A11]">مترادف‌ها (با ویرگول جدا کنید)</label>
+              <input
+                type="text"
+                id="admin-new-skill-aliases"
+                placeholder="EDA, Kafka, رویداد"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-[#2C1A11]"
+              />
+            </div>
+          </div>
+
+          <div id="admin-new-skill-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-[12px] px-3 py-2"></div>
+
+          <div class="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onclick="toggleNewExpertiseForm(true)"
+              class="h-9 px-4 rounded-full bg-[#FBF8F4] border border-[#DFCFC0] text-xs font-bold text-[#5E4131] hover:text-[#2C1A11] cursor-pointer"
+            >
+              انصراف
+            </button>
+            <button
+              type="submit"
+              class="h-9 px-5 rounded-full bg-[#2C1A11] hover:bg-[#3F2A1E] text-white text-xs font-bold cursor-pointer"
+            >
+              ثبت در دسته‌بندی رسمی
+            </button>
+          </div>
+        </form>
+
+        <!-- 2-Column Split: Pending Proposals + Canonical Browser -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left/Right Start: Mentor Expertise Proposals Queue -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="flex items-center justify-between gap-2 bg-[#FBF8F4] px-4 py-2.5 rounded-[16px] border border-[#DFCFC0]">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <h3 class="text-xs sm:text-sm font-extrabold text-[#2C1A11]">صف پیشنهادهای در انتظار بررسی (PENDING_REVIEW)</h3>
+              </div>
+              <span id="admin-proposals-count-pill" class="farsi-nums px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold">۳ مورد</span>
+            </div>
+
+            <div id="admin-proposals-list" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right/End: Canonical 8-Field / 49+ Skill Taxonomy Browser -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FBF8F4] px-4 py-2.5 rounded-[16px] border border-[#DFCFC0]">
+              <h3 class="text-xs sm:text-sm font-extrabold text-[#2C1A11]">مرورگر دسته‌بندی رسمی تخصص‌ها</h3>
+              <span id="admin-canonical-stats-pill" class="farsi-nums px-2.5 py-0.5 rounded-full bg-white border border-[#DFCFC0] text-[#5E4131] text-[11px] font-bold">۸ حوزه • ۴۹ تخصص</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-white p-3 rounded-[18px] border border-[#DFCFC0]">
+              <div class="sm:col-span-7 relative">
+                <input
+                  type="text"
+                  id="admin-taxonomy-search"
+                  oninput="renderTaxonomyView()"
+                  placeholder="جستجوی دوزبانه نام تخصص یا مترادف..."
+                  class="w-full h-10 pr-9 pl-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-[#2C1A11]"
+                />
+                <svg width="16" height="16" class="w-4 h-4 text-[#5E4131] absolute right-3 top-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <div class="sm:col-span-5">
+                <select
+                  id="admin-taxonomy-field-filter"
+                  onchange="renderTaxonomyView()"
+                  class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-xs text-[#2C1A11]"
+                >
+                  <option value="ALL">همه حوزه‌ها (۸ حوزه)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="admin-canonical-taxonomy" class="space-y-3 max-h-[680px] overflow-y-auto pl-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- ============================================================ -->
@@ -797,7 +975,7 @@
       <div class="flex items-center justify-between border-b border-[#DFCFC0]/70 pb-3.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-full bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
-            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               <line x1="12" y1="8" x2="12" y2="12"/>
               <line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -944,7 +1122,7 @@
       <div class="flex items-center justify-between border-b border-[#DFCFC0]/70 pb-3.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-full bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
-            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
             </svg>
@@ -1721,19 +1899,23 @@
         </div>
       `;
 
+      const totalProposals = adminProposalsData.filter(p => p.status === 'PENDING_REVIEW').length;
+
       // Sync tab badges
       const uBadge = document.getElementById('tab-badge-users');
       const lBadge = document.getElementById('tab-badge-ledger');
       const bBadge = document.getElementById('tab-badge-bookings');
       const vBadge = document.getElementById('tab-badge-vetting');
+      const tBadge = document.getElementById('tab-badge-taxonomy');
       if (uBadge) uBadge.textContent = toPersianDigits(totalUsers);
       if (lBadge) lBadge.textContent = toPersianDigits(ledgerData.length);
       if (bBadge) bBadge.textContent = toPersianDigits(totalBookings);
       if (vBadge) vBadge.textContent = toPersianDigits(pendingVetting);
+      if (tBadge) tBadge.textContent = toPersianDigits(totalProposals);
     }
 
     function switchAdminTab(tab) {
-      const tabs = ['users', 'ledger', 'bookings', 'vetting'];
+      const tabs = ['users', 'ledger', 'bookings', 'vetting', 'taxonomy'];
       activeAdminTab = tabs.includes(tab) ? tab : 'users';
 
       tabs.forEach(t => {
@@ -1759,6 +1941,7 @@
       if (activeAdminTab === 'ledger') renderLedgerView();
       if (activeAdminTab === 'bookings') renderBookingsView();
       if (activeAdminTab === 'vetting') renderVettingView();
+      if (activeAdminTab === 'taxonomy') renderTaxonomyView();
     }
 
     function setUserFilter(filter) {
@@ -2575,6 +2758,603 @@
         if (isMobileMenuOpen) toggleMobileMenu(true);
       }
     });
+
+    // =========================================================================
+    // TAXONOMY GOVERNANCE DATA & HANDLERS (8 FIELDS / 49+ SKILLS + PROPOSALS)
+    // =========================================================================
+    const adminTaxonomyFields = [
+      {
+        id: 'backend-distributed',
+        nameFa: 'بک‌اند و سیستم‌های توزیع‌شده',
+        skills: [
+          { id: 'go', nameFa: 'زبان Go (Golang)', nameEn: 'Go', aliases: ['Golang', 'گو'] },
+          { id: 'python-django', nameFa: 'پایتون و جنگو', nameEn: 'Python / Django', aliases: ['Python', 'Django', 'DRF'] },
+          { id: 'nodejs', nameFa: 'Node.js و TypeScript', nameEn: 'Node.js', aliases: ['NestJS', 'Express', 'نود جی‌اس'] },
+          { id: 'java-spring', nameFa: 'جاوا و Spring Boot', nameEn: 'Java / Spring Boot', aliases: ['Java', 'Spring', 'اسپرینگ'] },
+          { id: 'dotnet', nameFa: '.NET Core و سی‌شارپ', nameEn: '.NET Core', aliases: ['C#', 'ASP.NET', 'دات‌نت'] },
+          { id: 'microservices', nameFa: 'معماری میکروسرویس', nameEn: 'Microservices', aliases: ['Distributed Systems', 'میکروسرویس'] },
+          { id: 'kafka', nameFa: 'سیستم‌های پیام‌رسان و کافکا', nameEn: 'Apache Kafka', aliases: ['Kafka', 'RabbitMQ', 'کافکا'] },
+          { id: 'grpc', nameFa: 'پروتکل gRPC و API', nameEn: 'gRPC & API', aliases: ['Protobuf', 'REST', 'GraphQL'] }
+        ]
+      },
+      {
+        id: 'frontend-web',
+        nameFa: 'فرانت‌اند و معماری وب',
+        skills: [
+          { id: 'react', nameFa: 'React و اکوسیستم وب', nameEn: 'React', aliases: ['ری‌اکت', 'ReactJS', 'Hooks'] },
+          { id: 'nextjs', nameFa: 'Next.js و رندرینگ سرور', nameEn: 'Next.js', aliases: ['SSR', 'App Router', 'نکست'] },
+          { id: 'typescript', nameFa: 'تایپ‌اسکریپت پیشرفته', nameEn: 'TypeScript', aliases: ['TS', 'تایپ‌اسکریپت'] },
+          { id: 'vue', nameFa: 'Vue.js و Nuxt', nameEn: 'Vue.js', aliases: ['Nuxt', 'ویو'] },
+          { id: 'tailwind', nameFa: 'طراحی رابط با Tailwind CSS', nameEn: 'Tailwind CSS', aliases: ['CSS', 'تیلویند'] },
+          { id: 'web-perf', nameFa: 'بهینه‌سازی سرعت وب', nameEn: 'Web Performance', aliases: ['Core Web Vitals', 'Lighthouse'] },
+          { id: 'design-systems', nameFa: 'طراحی Design System', nameEn: 'Design Systems', aliases: ['UI Kit', 'Storybook', 'دیزاین سیستم'] }
+        ]
+      },
+      {
+        id: 'mobile-dev',
+        nameFa: 'توسعه موبایل',
+        skills: [
+          { id: 'flutter', nameFa: 'فلاتر و دارت', nameEn: 'Flutter', aliases: ['Dart', 'فلاتر'] },
+          { id: 'kotlin', nameFa: 'اندروید و کاتلین', nameEn: 'Android / Kotlin', aliases: ['Kotlin', 'Jetpack Compose', 'اندروید'] },
+          { id: 'swift', nameFa: 'توسعه iOS و SwiftUI', nameEn: 'iOS / Swift', aliases: ['SwiftUI', 'UIKit', 'آی‌اواس'] },
+          { id: 'react-native', nameFa: 'ری‌اکت نیتیو', nameEn: 'React Native', aliases: ['RN', 'Expo'] },
+          { id: 'mobile-perf', nameFa: 'معماری و کارایی موبایل', nameEn: 'Mobile Architecture', aliases: ['Offline-first', 'MVVM'] }
+        ]
+      },
+      {
+        id: 'database-data',
+        nameFa: 'پایگاه داده و مهندسی داده',
+        skills: [
+          { id: 'postgresql', nameFa: 'پستگرس‌کیوال و ایندکسینگ', nameEn: 'PostgreSQL', aliases: ['پستگرس', 'PG', 'SQL'] },
+          { id: 'redis', nameFa: 'کش‌سازی با Redis', nameEn: 'Redis', aliases: ['ردیس', 'Caching'] },
+          { id: 'clickhouse', nameFa: 'انبار داده ClickHouse', nameEn: 'ClickHouse', aliases: ['OLAP', 'کلیک‌هاوس'] },
+          { id: 'query-tuning', nameFa: 'بهینه‌سازی کوئری و قفل‌ها', nameEn: 'Query Tuning', aliases: ['EXPLAIN', 'Indexes', 'تیونینگ کوئری'] },
+          { id: 'db-internals', nameFa: 'معماری داخلی دیتابیس', nameEn: 'Database Internals', aliases: ['MVCC', 'WAL', 'Storage Engine'] },
+          { id: 'data-pipelines', nameFa: 'خطوط انتقال داده (ETL)', nameEn: 'Data Pipelines', aliases: ['Airflow', 'dbt', 'مهندسی داده'] }
+        ]
+      },
+      {
+        id: 'cloud-devops-sre',
+        nameFa: 'کلاد، دوآپس و قابلیت اطمینان',
+        skills: [
+          { id: 'kubernetes', nameFa: 'کوبرنتیز و ارکستراسیون', nameEn: 'Kubernetes', aliases: ['K8s', 'Helm', 'کوبرنتیز'] },
+          { id: 'docker', nameFa: 'داکر و کانتینرسازی', nameEn: 'Docker', aliases: ['Containers', 'داکر'] },
+          { id: 'terraform', nameFa: 'زیرساخت به‌عنوان کد (Terraform)', nameEn: 'Terraform', aliases: ['IaC', 'Ansible', 'ترافرم'] },
+          { id: 'cicd', nameFa: 'لوله‌های CI/CD و استقرار', nameEn: 'CI/CD Pipelines', aliases: ['GitLab CI', 'GitHub Actions', 'آرگوسی‌دی'] },
+          { id: 'observability', nameFa: 'مانیتورینگ و Prometheus', nameEn: 'Observability', aliases: ['Grafana', 'OpenTelemetry', 'پرومتئوس'] },
+          { id: 'linux', nameFa: 'لینوکس و کرنل سیستم', nameEn: 'Linux', aliases: ['Ubuntu', 'systemd', 'لینوکس'] },
+          { id: 'sre-oncall', nameFa: 'مدیریت رخداد و SRE', nameEn: 'SRE & Incident Response', aliases: ['SLO', 'Postmortem'] }
+        ]
+      },
+      {
+        id: 'ai-ml-llm',
+        nameFa: 'هوش مصنوعی، یادگیری ماشین و LLM',
+        skills: [
+          { id: 'llm-agents', nameFa: 'مهندسی LLM و ایجنت‌ها', nameEn: 'LLM & AI Agents', aliases: ['LangGraph', 'هوش مصنوعی', 'مدل زبانی'] },
+          { id: 'rag', nameFa: 'سیستم‌های RAG و جستجوی معنایی', nameEn: 'RAG Systems', aliases: ['Vector DB', 'Qdrant', 'رگ'] },
+          { id: 'pytorch', nameFa: 'یادگیری عمیق و PyTorch', nameEn: 'PyTorch', aliases: ['Deep Learning', 'پایتورچ'] },
+          { id: 'mlops', nameFa: 'استقرار مدل و MLOps', nameEn: 'MLOps', aliases: ['vLLM', 'Model Serving'] },
+          { id: 'prompt-eng', nameFa: 'مهندسی پرامپت و ارزیابی', nameEn: 'Prompt & Eval', aliases: ['Evals', 'پرامپت'] },
+          { id: 'nlp-fa', nameFa: 'پردازش زبان فارسی', nameEn: 'Persian NLP', aliases: ['Hazm', 'پردازش متن'] }
+        ]
+      },
+      {
+        id: 'security-appsec',
+        nameFa: 'امنیت نرم‌افزار و رمزنگاری',
+        skills: [
+          { id: 'appsec', nameFa: 'امنیت کاربردی (AppSec)', nameEn: 'AppSec', aliases: ['امنیت', 'Secure Coding'] },
+          { id: 'owasp', nameFa: 'استانداردهای OWASP ASVS', nameEn: 'OWASP', aliases: ['ASVS', 'Top 10'] },
+          { id: 'iam-oauth', nameFa: 'مدیریت هویت و OAuth2 / OIDC', nameEn: 'IAM & OAuth2', aliases: ['JWT', 'Keycloak', 'احراز هویت'] },
+          { id: 'pentest', nameFa: 'تست نفوذ و ممیزی امنیتی', nameEn: 'Penetration Testing', aliases: ['Pentest', 'تست نفوذ'] },
+          { id: 'zero-trust', nameFa: 'معماری Zero Trust و DevSecOps', nameEn: 'Zero Trust', aliases: ['DevSecOps', 'Cryptography'] }
+        ]
+      },
+      {
+        id: 'architecture-leadership',
+        nameFa: 'معماری سیستم و راهبری فنی',
+        skills: [
+          { id: 'system-design', nameFa: 'طراحی سیستم‌های مقیاس‌پذیر', nameEn: 'System Design', aliases: ['High Scalability', 'طراحی سیستم'] },
+          { id: 'ddd', nameFa: 'طراحی دامنه‌محور (DDD)', nameEn: 'DDD', aliases: ['Domain-Driven Design', 'Bounded Context'] },
+          { id: 'eng-mgmt', nameFa: 'مدیریت مهندسی و تیم‌سازی', nameEn: 'Engineering Management', aliases: ['EM', '1-on-1', 'مدیریت فنی'] },
+          { id: 'staff-career', nameFa: 'مسیر شغلی ارشد و Staff+', nameEn: 'Staff+ Career', aliases: ['Tech Lead', 'راهبری فنی'] },
+          { id: 'code-review-adr', nameFa: 'بازبینی کد و سند معماری ADR', nameEn: 'Code Review & ADR', aliases: ['Architecture Decision Records', 'کد ریویو'] }
+        ]
+      }
+    ];
+
+    const adminProposalsData = [
+      {
+        id: 'PROP-301',
+        nameFa: 'پایگاه داده پستگرس',
+        nameEn: 'Postgres',
+        fieldId: 'database-data',
+        suggestedTargetId: 'postgresql',
+        proposerName: 'مهندس کیوان نوری',
+        submittedAt: '۱۴۰۵/۰۸/۲۰ - ۱۴:۲۵',
+        note: 'منتور هنگام تکمیل پروفایل عبارت «Postgres» را ثبت کرده است؛ هم‌ارز نزدیک با PostgreSQL شناسایی شد.',
+        aliases: ['Postgres'],
+        status: 'PENDING_REVIEW',
+        mergedIntoId: ''
+      },
+      {
+        id: 'PROP-302',
+        nameFa: 'راست و وب‌اسمبلی',
+        nameEn: 'Rust & WebAssembly',
+        fieldId: 'backend-distributed',
+        suggestedTargetId: '',
+        proposerName: 'مهندس سارا راد',
+        submittedAt: '۱۴۰۵/۰۸/۲۱ - ۰۹:۱۰',
+        note: 'برای منتورهای سیستم‌های پربازده و ماژول‌های Wasm در سمت سرور و لبه.',
+        aliases: ['Rust', 'Wasm', 'راست'],
+        status: 'PENDING_REVIEW',
+        mergedIntoId: ''
+      },
+      {
+        id: 'PROP-303',
+        nameFa: 'فدراسیون گراف‌کیوال',
+        nameEn: 'GraphQL Federation',
+        fieldId: 'backend-distributed',
+        suggestedTargetId: 'grpc',
+        proposerName: 'مهندس امیرحسین مرادی',
+        submittedAt: '۱۴۰۵/۰۸/۲۱ - ۱۱:۴۰',
+        note: 'معماری سوپرگراف و یکپارچه‌سازی APIهای میکروسرویسی با Apollo Federation.',
+        aliases: ['Apollo Federation', 'GraphQL'],
+        status: 'PENDING_REVIEW',
+        mergedIntoId: ''
+      }
+    ];
+
+    function adminEscapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function adminNormalizeSearchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/[\u200c\s]+/g, ' ')
+        .trim();
+    }
+
+    function getAllCanonicalSkills() {
+      const list = [];
+      adminTaxonomyFields.forEach(field => {
+        field.skills.forEach(skill => {
+          list.push({ ...skill, fieldId: field.id, fieldNameFa: field.nameFa });
+        });
+      });
+      return list;
+    }
+
+    function findCanonicalSkillById(skillId) {
+      for (const field of adminTaxonomyFields) {
+        const found = field.skills.find(s => s.id === skillId);
+        if (found) return { field, skill: found };
+      }
+      return null;
+    }
+
+    function populateTaxonomyFieldSelects() {
+      const filterSelect = document.getElementById('admin-taxonomy-field-filter');
+      const createSelect = document.getElementById('admin-new-skill-field');
+
+      if (filterSelect && filterSelect.options.length <= 1) {
+        filterSelect.innerHTML = `<option value="ALL">همه حوزه‌ها (${toPersianDigits(adminTaxonomyFields.length)} حوزه)</option>` +
+          adminTaxonomyFields.map(f => `<option value="${adminEscapeHtml(f.id)}">${adminEscapeHtml(f.nameFa)} (${toPersianDigits(f.skills.length)})</option>`).join('');
+      }
+
+      if (createSelect && createSelect.options.length === 0) {
+        createSelect.innerHTML = adminTaxonomyFields
+          .map(f => `<option value="${adminEscapeHtml(f.id)}">${adminEscapeHtml(f.nameFa)}</option>`)
+          .join('');
+      }
+    }
+
+    function renderTaxonomyView() {
+      populateTaxonomyFieldSelects();
+
+      const proposalsListEl = document.getElementById('admin-proposals-list');
+      const proposalsCountPill = document.getElementById('admin-proposals-count-pill');
+      const canonicalContainer = document.getElementById('admin-canonical-taxonomy');
+      const statsPill = document.getElementById('admin-canonical-stats-pill');
+
+      const allSkills = getAllCanonicalSkills();
+      const pendingProposals = adminProposalsData.filter(p => p.status === 'PENDING_REVIEW');
+
+      if (proposalsCountPill) {
+        proposalsCountPill.textContent = `${toPersianDigits(pendingProposals.length)} در انتظار`;
+      }
+      if (statsPill) {
+        statsPill.textContent = `${toPersianDigits(adminTaxonomyFields.length)} حوزه • ${toPersianDigits(allSkills.length)} تخصص`;
+      }
+
+      // 1. Render proposals queue
+      if (proposalsListEl) {
+        if (adminProposalsData.length === 0) {
+          proposalsListEl.innerHTML = `<div class="bg-white rounded-[20px] border border-[#DFCFC0] p-6 text-center text-xs text-[#5E4131]">پیشنهاد جدیدی در صف ثبت نشده است.</div>`;
+        } else {
+          proposalsListEl.innerHTML = adminProposalsData.map(prop => {
+            const field = adminTaxonomyFields.find(f => f.id === prop.fieldId);
+            const fieldLabel = field ? field.nameFa : prop.fieldId;
+            const isPending = prop.status === 'PENDING_REVIEW';
+
+            let statusPill = '';
+            if (prop.status === 'PENDING_REVIEW') {
+              statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10.5px] font-bold">در انتظار بررسی</span>';
+            } else if (prop.status === 'APPROVED') {
+              statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold">تأیید و رسمی شد</span>';
+            } else if (prop.status === 'MERGED') {
+              const targetRef = findCanonicalSkillById(prop.mergedIntoId);
+              const targetLabel = targetRef ? targetRef.skill.nameEn : prop.mergedIntoId;
+              statusPill = `<span class="px-2.5 py-0.5 rounded-full bg-[#F3F8FF] border border-[#8EC5FF] text-[#2C1A11] text-[10.5px] font-bold">ادغام در ${adminEscapeHtml(targetLabel)}</span>`;
+            } else {
+              statusPill = '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[10.5px] font-bold">رد شده</span>';
+            }
+
+            const mergeOptionsHtml = allSkills.map(s => {
+              const selectedAttr = s.id === prop.suggestedTargetId ? 'selected' : '';
+              return `<option value="${adminEscapeHtml(s.id)}" ${selectedAttr}>${adminEscapeHtml(s.nameEn)} — ${adminEscapeHtml(s.nameFa)}</option>`;
+            }).join('');
+
+            const actionsBlock = isPending
+              ? `
+                <div class="pt-3 border-t border-[#DFCFC0]/70 space-y-2.5">
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <select
+                      id="merge-target-${adminEscapeHtml(prop.id)}"
+                      class="flex-1 h-9 px-2.5 rounded-[12px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-[11px] text-[#2C1A11]"
+                    >
+                      ${mergeOptionsHtml}
+                    </select>
+                    <button
+                      type="button"
+                      onclick="mergeProposal('${adminEscapeHtml(prop.id)}')"
+                      class="h-9 px-3.5 rounded-[12px] bg-[#EFE3D5] hover:bg-[#DFCFC0] text-[#2C1A11] text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
+                    >
+                      ادغام با عنوان رسمی
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="approveProposal('${adminEscapeHtml(prop.id)}')"
+                      class="h-9 px-4 rounded-full bg-[#2C1A11] hover:bg-[#3F2A1E] text-white text-[11px] font-bold transition-colors cursor-pointer"
+                    >
+                      تأیید و افزودن به دسته‌بندی
+                    </button>
+                    <button
+                      type="button"
+                      onclick="rejectProposal('${adminEscapeHtml(prop.id)}')"
+                      class="h-9 px-4 rounded-full bg-white border border-rose-300 hover:bg-rose-50 text-rose-700 text-[11px] font-bold transition-colors cursor-pointer"
+                    >
+                      رد پیشنهاد
+                    </button>
+                  </div>
+                </div>
+              `
+              : `<div class="pt-2 border-t border-[#DFCFC0]/70 text-[11px] font-semibold text-[#5E4131]">وضعیت پیشنهاد نهایی شده و در لاگ ممیزی ثبت گردیده است.</div>`;
+
+            return `
+              <div class="bg-white rounded-[20px] border border-[#DFCFC0] p-4 space-y-2.5 text-xs">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-black text-sm text-[#2C1A11]">${adminEscapeHtml(prop.nameFa)}</span>
+                      <span dir="ltr" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[8px] bg-[#FBF8F4] border border-[#DFCFC0] text-[#2C1A11]">${adminEscapeHtml(prop.nameEn)}</span>
+                    </div>
+                    <div class="text-[11px] text-[#5E4131] mt-1">
+                      <span>پیشنهاددهنده: <strong class="text-[#2C1A11]">${adminEscapeHtml(prop.proposerName)}</strong></span>
+                      <span class="mx-1.5">•</span>
+                      <span>حوزه: <strong class="text-[#2C1A11]">${adminEscapeHtml(fieldLabel)}</strong></span>
+                    </div>
+                  </div>
+                  ${statusPill}
+                </div>
+
+                <p class="text-[11px] text-[#5E4131] leading-[1.7] bg-[#FBF8F4] px-3 py-2 rounded-[12px] border border-[#DFCFC0]/70">${adminEscapeHtml(prop.note)}</p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#5E4131]">
+                  <span class="font-mono">${adminEscapeHtml(prop.id)}</span>
+                  <span>${adminEscapeHtml(prop.submittedAt)}</span>
+                </div>
+
+                ${actionsBlock}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Render Canonical Taxonomy Browser
+      if (canonicalContainer) {
+        const searchRaw = document.getElementById('admin-taxonomy-search')?.value || '';
+        const qNorm = adminNormalizeSearchText(searchRaw);
+        const fieldFilter = document.getElementById('admin-taxonomy-field-filter')?.value || 'ALL';
+
+        const visibleFields = adminTaxonomyFields
+          .filter(f => fieldFilter === 'ALL' || f.id === fieldFilter)
+          .map(field => {
+            const matchedSkills = field.skills.filter(skill => {
+              if (!qNorm) return true;
+              const haystack = adminNormalizeSearchText(
+                `${field.nameFa} ${skill.nameFa} ${skill.nameEn} ${(skill.aliases || []).join(' ')}`
+              );
+              return haystack.includes(qNorm);
+            });
+            return { ...field, matchedSkills };
+          })
+          .filter(f => f.matchedSkills.length > 0);
+
+        if (visibleFields.length === 0) {
+          canonicalContainer.innerHTML = `<div class="bg-white rounded-[20px] border border-[#DFCFC0] p-6 text-center text-xs text-[#5E4131]">تخصصی مطابق با جستجوی شما یافت نشد.</div>`;
+        } else {
+          canonicalContainer.innerHTML = visibleFields.map(field => `
+            <div class="bg-white rounded-[20px] border border-[#DFCFC0] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b border-[#DFCFC0]/70 pb-2.5">
+                <h4 class="text-xs sm:text-[13px] font-extrabold text-[#2C1A11]">${adminEscapeHtml(field.nameFa)}</h4>
+                <span class="farsi-nums px-2 py-0.5 rounded-full bg-[#FBF8F4] border border-[#DFCFC0] text-[10.5px] font-bold text-[#5E4131]">${toPersianDigits(field.matchedSkills.length)} تخصص</span>
+              </div>
+
+              <div class="space-y-2.5">
+                ${field.matchedSkills.map(skill => `
+                  <div class="bg-[#FBF8F4] rounded-[14px] border border-[#DFCFC0]/80 p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-[#2C1A11]">${adminEscapeHtml(skill.nameFa)}</span>
+                        <span dir="ltr" class="font-mono text-[10.5px] px-2 py-0.5 rounded-md bg-white border border-[#DFCFC0] text-[#2C1A11]">${adminEscapeHtml(skill.nameEn)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onclick="toggleAliasEditor('${adminEscapeHtml(skill.id)}')"
+                        class="text-[10.5px] font-bold text-[#5E4131] hover:text-[#2C1A11] bg-white px-2.5 py-1 rounded-full border border-[#DFCFC0] hover:border-[#2C1A11] transition-colors cursor-pointer"
+                      >
+                        + افزودن مترادف
+                      </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[10px] font-semibold text-[#5E4131]">مترادف‌ها:</span>
+                      ${(skill.aliases && skill.aliases.length > 0)
+                        ? skill.aliases.map(al => `<span class="px-2 py-0.5 rounded-[8px] bg-white border border-[#DFCFC0] text-[10.5px] text-[#5E4131]">${adminEscapeHtml(al)}</span>`).join('')
+                        : '<span class="text-[10.5px] text-[#5E4131]/70">بدون مترادف</span>'
+                      }
+                    </div>
+
+                    <div id="alias-editor-${adminEscapeHtml(skill.id)}" class="hidden pt-1.5 flex items-center gap-2">
+                      <input
+                        type="text"
+                        id="alias-input-${adminEscapeHtml(skill.id)}"
+                        placeholder="مترادف جدید را بنویسید..."
+                        class="flex-1 h-8 px-2.5 rounded-[10px] bg-white border border-[#DFCFC0] focus:border-[#2C1A11] focus:outline-none text-[11px] text-[#2C1A11]"
+                      />
+                      <button
+                        type="button"
+                        onclick="addCanonicalAlias('${adminEscapeHtml(skill.id)}')"
+                        class="h-8 px-3 rounded-[10px] bg-[#2C1A11] text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        ثبت
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function approveProposal(propId) {
+      const prop = adminProposalsData.find(p => p.id === propId);
+      if (!prop || prop.status !== 'PENDING_REVIEW') return;
+      const targetField = adminTaxonomyFields.find(f => f.id === prop.fieldId) || adminTaxonomyFields[0];
+
+      const slugBase = adminNormalizeSearchText(prop.nameEn).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `skill-${Date.now()}`;
+      const alreadyExists = getAllCanonicalSkills().some(s => adminNormalizeSearchText(s.nameEn) === adminNormalizeSearchText(prop.nameEn));
+      if (!alreadyExists && targetField) {
+        targetField.skills.push({
+          id: `${slugBase}-${targetField.skills.length + 1}`,
+          nameFa: prop.nameFa,
+          nameEn: prop.nameEn,
+          aliases: Array.isArray(prop.aliases) ? [...prop.aliases] : []
+        });
+      }
+
+      prop.status = 'APPROVED';
+      auditLogsData.unshift({
+        id: `AUD-${410 + auditLogsData.length}`,
+        actionType: 'TAXONOMY_APPROVED',
+        actionLabel: 'تأیید تخصص جدید',
+        target: `${prop.nameFa} (${prop.nameEn})`,
+        actor: ADMIN_ACTOR_LABEL,
+        reason: `پیشنهاد ${prop.id} از ${prop.proposerName} به عنوان تخصص رسمی به حوزه «${targetField.nameFa}» افزوده شد.`,
+        timestamp: getCurrentIrstStamp()
+      });
+
+      renderAdminKPIs();
+      renderTaxonomyView();
+      showAdminToast(`تخصص «${prop.nameEn}» تأیید و به دسته‌بندی رسمی اضافه شد.`);
+    }
+
+    function mergeProposal(propId) {
+      const prop = adminProposalsData.find(p => p.id === propId);
+      if (!prop || prop.status !== 'PENDING_REVIEW') return;
+
+      const selectEl = document.getElementById(`merge-target-${propId}`);
+      const targetId = selectEl ? selectEl.value : prop.suggestedTargetId;
+      const targetRef = findCanonicalSkillById(targetId);
+      if (!targetRef) return;
+
+      const existingAliases = targetRef.skill.aliases || [];
+      [prop.nameEn, ...(prop.aliases || [])].forEach(candidate => {
+        if (!candidate) return;
+        const normCandidate = adminNormalizeSearchText(candidate);
+        const dupInCanonical = adminNormalizeSearchText(targetRef.skill.nameEn) === normCandidate;
+        const dupInAliases = existingAliases.some(a => adminNormalizeSearchText(a) === normCandidate);
+        if (!dupInCanonical && !dupInAliases) {
+          existingAliases.push(candidate);
+        }
+      });
+      targetRef.skill.aliases = existingAliases;
+
+      prop.status = 'MERGED';
+      prop.mergedIntoId = targetRef.skill.id;
+
+      auditLogsData.unshift({
+        id: `AUD-${410 + auditLogsData.length}`,
+        actionType: 'TAXONOMY_MERGED',
+        actionLabel: 'ادغام تخصص پیشنهادی',
+        target: `${prop.nameEn} -> ${targetRef.skill.nameEn}`,
+        actor: ADMIN_ACTOR_LABEL,
+        reason: `پیشنهاد ${prop.id} به عنوان مترادف جستجو در تخصص رسمی «${targetRef.skill.nameEn}» ادغام گردید.`,
+        timestamp: getCurrentIrstStamp()
+      });
+
+      renderAdminKPIs();
+      renderTaxonomyView();
+      showAdminToast(`پیشنهاد «${prop.nameEn}» به عنوان مترادف در «${targetRef.skill.nameEn}» ادغام شد.`);
+    }
+
+    function rejectProposal(propId) {
+      const prop = adminProposalsData.find(p => p.id === propId);
+      if (!prop || prop.status !== 'PENDING_REVIEW') return;
+
+      prop.status = 'REJECTED';
+      auditLogsData.unshift({
+        id: `AUD-${410 + auditLogsData.length}`,
+        actionType: 'TAXONOMY_REJECTED',
+        actionLabel: 'رد تخصص پیشنهادی',
+        target: `${prop.nameFa} (${prop.nameEn})`,
+        actor: ADMIN_ACTOR_LABEL,
+        reason: `پیشنهاد ${prop.id} به دلیل خارج از چارچوب بودن یا تکرار مفهومی توسط مدیر سیستم رد شد.`,
+        timestamp: getCurrentIrstStamp()
+      });
+
+      renderAdminKPIs();
+      renderTaxonomyView();
+      showAdminToast(`پیشنهاد «${prop.nameEn}» رد و در لاگ ممیزی ثبت شد.`);
+    }
+
+    function toggleAliasEditor(skillId) {
+      const editor = document.getElementById(`alias-editor-${skillId}`);
+      if (!editor) return;
+      const willOpen = editor.classList.contains('hidden');
+      editor.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        const input = document.getElementById(`alias-input-${skillId}`);
+        if (input) input.focus();
+      }
+    }
+
+    function addCanonicalAlias(skillId) {
+      const ref = findCanonicalSkillById(skillId);
+      const input = document.getElementById(`alias-input-${skillId}`);
+      if (!ref || !input) return;
+
+      const val = input.value.trim();
+      if (!val) {
+        input.focus();
+        return;
+      }
+
+      const normVal = adminNormalizeSearchText(val);
+      const dup = (ref.skill.aliases || []).some(a => adminNormalizeSearchText(a) === normVal) ||
+                  adminNormalizeSearchText(ref.skill.nameEn) === normVal;
+      if (dup) {
+        showAdminToast(`مترادف «${val}» از پیش ثبت شده است.`);
+        return;
+      }
+
+      ref.skill.aliases = [...(ref.skill.aliases || []), val];
+      auditLogsData.unshift({
+        id: `AUD-${410 + auditLogsData.length}`,
+        actionType: 'TAXONOMY_ALIAS_ADDED',
+        actionLabel: 'افزودن مترادف جستجو',
+        target: `${ref.skill.nameEn} (+ ${val})`,
+        actor: ADMIN_ACTOR_LABEL,
+        reason: `مترادف «${val}» جهت بهبود تطبیق جستجوی کاربران به تخصص رسمی «${ref.skill.nameEn}» اضافه شد.`,
+        timestamp: getCurrentIrstStamp()
+      });
+
+      renderAdminKPIs();
+      renderTaxonomyView();
+      showAdminToast(`مترادف «${val}» به «${ref.skill.nameEn}» افزوده شد.`);
+    }
+
+    function toggleNewExpertiseForm(forceClose = false) {
+      populateTaxonomyFieldSelects();
+      const form = document.getElementById('admin-new-expertise-form');
+      const err = document.getElementById('admin-new-skill-error');
+      if (!form) return;
+      const shouldHide = forceClose ? true : !form.classList.contains('hidden');
+      form.classList.toggle('hidden', shouldHide);
+      if (err) err.classList.add('hidden');
+      if (!shouldHide) {
+        document.getElementById('admin-new-skill-fa')?.focus();
+      }
+    }
+
+    function createCanonicalExpertise(event) {
+      if (event) event.preventDefault();
+      const nameFa = (document.getElementById('admin-new-skill-fa')?.value || '').trim();
+      const nameEn = (document.getElementById('admin-new-skill-en')?.value || '').trim();
+      const fieldId = document.getElementById('admin-new-skill-field')?.value || '';
+      const aliasesRaw = (document.getElementById('admin-new-skill-aliases')?.value || '').trim();
+      const errBox = document.getElementById('admin-new-skill-error');
+
+      if (!nameFa || !nameEn) {
+        if (errBox) {
+          errBox.textContent = 'لطفاً عنوان فارسی و عنوان انگلیسی رسمی تخصص را وارد کنید.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const duplicate = getAllCanonicalSkills().some(s => adminNormalizeSearchText(s.nameEn) === adminNormalizeSearchText(nameEn));
+      if (duplicate) {
+        if (errBox) {
+          errBox.textContent = `تخصص «${nameEn}» از پیش در دسته‌بندی رسمی وجود دارد.`;
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const targetField = adminTaxonomyFields.find(f => f.id === fieldId) || adminTaxonomyFields[0];
+      const aliases = aliasesRaw
+        ? aliasesRaw.split(/[،,]+/).map(s => s.trim()).filter(Boolean)
+        : [];
+      const slug = adminNormalizeSearchText(nameEn).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `custom-${Date.now()}`;
+
+      targetField.skills.push({
+        id: `${slug}-${targetField.skills.length + 1}`,
+        nameFa,
+        nameEn,
+        aliases
+      });
+
+      auditLogsData.unshift({
+        id: `AUD-${410 + auditLogsData.length}`,
+        actionType: 'TAXONOMY_APPROVED',
+        actionLabel: 'ایجاد تخصص رسمی',
+        target: `${nameFa} (${nameEn})`,
+        actor: ADMIN_ACTOR_LABEL,
+        reason: `تخصص جدید مستقیماً توسط مدیر سیستم در حوزه «${targetField.nameFa}» تعریف شد.`,
+        timestamp: getCurrentIrstStamp()
+      });
+
+      const form = document.getElementById('admin-new-expertise-form');
+      if (form) form.reset();
+      toggleNewExpertiseForm(true);
+      renderAdminKPIs();
+      renderTaxonomyView();
+      showAdminToast(`تخصص رسمی «${nameEn}» با موفقیت اضافه شد.`);
+    }
 
     // Init on load + support ?tab=vetting etc.
     window.addEventListener('DOMContentLoaded', () => {

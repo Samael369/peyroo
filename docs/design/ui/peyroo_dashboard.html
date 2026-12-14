@@ -88,6 +88,17 @@
       font-variant-numeric: tabular-nums;
     }
 
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
         /* Responsive Liquid Glass Surface with High-Fidelity Depth */
     .navbar-liquid-surface {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0.82) 100%);
@@ -427,6 +438,326 @@
       </a>
     </div>
 
+    <!-- Mentee Quick Discovery Card (Mentee Mode Only) -->
+    <section id="dashboard-mentee-discovery" class="liquid-glass-card rounded-[28px] p-5 sm:p-6 space-y-3.5 relative z-20">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-[#2C1A11]">جستجوی سریع منتور در میان ۸ حوزه و ۴۹ تخصص</h3>
+          <p class="text-xs text-[#5E4131] mt-0.5">مستقیماً بر اساس حوزه، فناوری یا نام منتور به کاتالوگ فیلترشده منتقل شوید.</p>
+        </div>
+        <a href="peyroo_figma_landing.html#mentors" class="text-xs font-bold text-[#2C1A11] hover:underline shrink-0">مشاهده کاتالوگ کامل ←</a>
+      </div>
+
+      <form onsubmit="submitDashDiscovery(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div id="dash-discover-wrapper" class="relative flex-1 min-w-0">
+          <div class="w-full h-11 px-3.5 rounded-[16px] bg-white border border-[#DFCFC0] focus-within:border-[#2C1A11] focus-within:ring-2 focus-within:ring-[#8EC5FF]/40 flex items-center gap-2 transition-all shadow-2xs">
+            <svg width="20" height="20" class="w-5 h-5 text-[#5E4131] shrink-0" viewBox="0 0 20 20" fill="none">
+              <path d="M14.1667 8.75C14.1667 11.7415 11.7415 14.1667 8.75 14.1667C5.75846 14.1667 3.33333 11.7415 3.33333 8.75C3.33333 5.75846 5.75846 3.33333 8.75 3.33333C11.7415 3.33333 14.1667 5.75846 14.1667 8.75Z" stroke="#5E4131" stroke-width="1.4"/>
+              <path d="M12.9167 12.9167L16.6667 16.6667" stroke="#5E4131" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <input
+              id="dash-discover-input"
+              type="text"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="dash-discover-autocomplete"
+              oninput="handleDashDiscoverInput()"
+              onfocus="renderDashDiscoverAutocomplete()"
+              onkeydown="handleDashDiscoverKeydown(event)"
+              placeholder="جستجوی تخصص یا حوزه (مثلاً: امنیت، React، PostgreSQL، Kubernetes)..."
+              class="w-full bg-transparent border-none outline-none text-xs text-[#2C1A11] placeholder:text-[#5E4131]/70 font-normal"
+            />
+          </div>
+
+          <div
+            id="dash-discover-autocomplete"
+            role="listbox"
+            class="hidden absolute top-full mt-2 inset-x-0 z-40 bg-white border border-[#DFCFC0] rounded-[20px] shadow-2xl overflow-hidden text-right"
+          ></div>
+        </div>
+
+        <button
+          type="submit"
+          class="h-11 px-5 rounded-[16px] bg-[#2C1A11] hover:bg-[#432A1C] text-white font-bold text-xs transition-all shadow-xs cursor-pointer shrink-0 active:scale-98"
+        >
+          جستجو در کاتالوگ
+        </button>
+      </form>
+    </section>
+
+    <!-- Mentor Expertise Profile Editor (Mentor Mode Only) -->
+    <section id="dashboard-mentor-expertise-section" class="hidden liquid-glass-card rounded-[28px] p-5 sm:p-7 space-y-4 relative z-20">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#DFCFC0]/60 pb-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base sm:text-lg font-black text-[#2C1A11]">مدیریت حوزه‌ها و تخصص‌های پروفایل عمومی منتور</h3>
+            <span class="font-mono text-[10.5px] font-bold text-[#5E4131] bg-white px-2.5 py-0.5 rounded-full border border-[#DFCFC0]">PUT /api/users/me/mentor-profile</span>
+          </div>
+          <p class="text-xs text-[#5E4131]">تخصص‌های ثبت‌شده مستقیماً در نتایج جستجوی چندتخصصی منتی‌ها در صفحه اصلی نمایش داده می‌شوند (حداقل ۱ تخصص الزامی).</p>
+        </div>
+
+        <button
+          type="button"
+          onclick="saveMentorExpertiseProfile()"
+          class="h-10 px-5 rounded-[14px] bg-[#8EC5FF] hover:bg-[#78B4F5] text-[#2C1A11] font-bold text-xs transition-all shadow-xs cursor-pointer shrink-0 active:scale-98"
+        >
+          ذخیره تغییرات پروفایل
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div id="dash-mentor-combobox-wrapper" class="relative flex-1 min-w-0">
+          <div
+            onclick="document.getElementById('dash-mentor-expertise-input').focus()"
+            class="w-full min-h-[50px] px-3 py-1.5 rounded-[16px] bg-white border border-[#DFCFC0] focus-within:border-[#2C1A11] focus-within:ring-2 focus-within:ring-[#8EC5FF]/40 flex flex-wrap items-center gap-1.5 transition-all shadow-2xs cursor-text"
+          >
+            <svg width="20" height="20" class="w-5 h-5 text-[#5E4131] shrink-0 ml-1" viewBox="0 0 20 20" fill="none">
+              <path d="M14.1667 8.75C14.1667 11.7415 11.7415 14.1667 8.75 14.1667C5.75846 14.1667 3.33333 11.7415 3.33333 8.75C3.33333 5.75846 5.75846 3.33333 8.75 3.33333C11.7415 3.33333 14.1667 5.75846 14.1667 8.75Z" stroke="#5E4131" stroke-width="1.4"/>
+              <path d="M12.9167 12.9167L16.6667 16.6667" stroke="#5E4131" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+
+            <div id="dash-mentor-selected-chips" class="flex flex-wrap items-center gap-1.5"></div>
+
+            <input
+              id="dash-mentor-expertise-input"
+              type="text"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="dash-mentor-autocomplete"
+              oninput="handleDashMentorInput()"
+              onfocus="renderDashMentorAutocomplete()"
+              onkeydown="handleDashMentorKeydown(event)"
+              placeholder="افزودن یا حذف تخصص (مثلاً: PostgreSQL، ClickHouse، Kafka)..."
+              class="flex-1 min-w-[150px] h-9 bg-transparent border-none outline-none text-xs text-[#2C1A11] placeholder:text-[#5E4131]/70 font-normal"
+            />
+          </div>
+
+          <div
+            id="dash-mentor-autocomplete"
+            role="listbox"
+            class="hidden absolute top-full mt-2 inset-x-0 z-40 bg-white border border-[#DFCFC0] rounded-[20px] shadow-2xl overflow-hidden text-right"
+          ></div>
+        </div>
+
+        <button
+          type="button"
+          id="dash-mentor-explorer-toggle"
+          onclick="toggleDashMentorExplorer()"
+          aria-expanded="false"
+          aria-controls="dash-mentor-explorer-panel"
+          class="h-[50px] px-4 rounded-[16px] bg-[#FBF8F4] hover:bg-[#F2E8DA] border border-[#DFCFC0] hover:border-[#2C1A11]/50 text-xs font-bold text-[#2C1A11] inline-flex items-center justify-between sm:justify-center gap-2 transition-all cursor-pointer shadow-2xs shrink-0"
+        >
+          <span>مرور همه ۸ حوزه</span>
+          <svg id="dash-mentor-explorer-chevron" class="w-4 h-4 text-[#5E4131] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div
+        id="dash-mentor-explorer-panel"
+        class="hidden relative z-20 bg-[#FBF8F4] border border-[#DFCFC0] rounded-[20px] p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 shadow-xs"
+      >
+        <div id="dash-mentor-explorer-fields" class="md:col-span-5 space-y-1.5 border-b md:border-b-0 md:border-l border-[#DFCFC0]/80 pb-3 md:pb-0 md:pl-4"></div>
+        <div id="dash-mentor-explorer-skills" class="md:col-span-7 flex flex-col justify-between space-y-3"></div>
+      </div>
+
+      <div id="dash-mentor-save-feedback" class="hidden rounded-[14px] p-3 text-xs font-bold border"></div>
+    </section>
+
+    <!-- Mentor Bulk Availability & Slot Generator (Visible only in Mentor Mode) -->
+    <section id="dashboard-mentor-availability-section" class="hidden liquid-glass-card rounded-[32px] p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFCFC0]/60 pb-5">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-[#2C1A11] text-[#8EC5FF] flex items-center justify-center shrink-0 shadow-2xs">
+            <svg width="20" height="20" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2"/>
+              <path d="M16 2v4M8 2v4M3 10h18"/>
+              <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+            </svg>
+          </div>
+          <div class="space-y-0.5">
+            <h3 class="text-base sm:text-lg font-black text-[#2C1A11]">تعریف خودکار بازه‌های دسترسی و تولید اسلات‌ها</h3>
+            <p class="text-xs text-[#5E4131] leading-relaxed">بازه تاریخ، ساعت فعالیت روزانه و مدت هر نشست را مشخص کنید تا اسلات‌های تقویم به‌صورت خودکار محاسبه و ذخیره شوند.</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="openMentorSlotModal()"
+          class="h-10 px-4 rounded-full bg-white hover:bg-[#F2E8DA] border border-[#DFCFC0] hover:border-[#2C1A11]/50 text-[#2C1A11] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+        >
+          <span>+ افزودن تکی اسلات</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left/Start Column: Bulk Availability Rule Form -->
+        <form id="bulk-slot-form" onsubmit="handleBulkGenerateSlots(event)" class="lg:col-span-6 bg-white rounded-[24px] border border-[#DFCFC0] p-4 sm:p-5 space-y-4 text-xs">
+          <div class="flex items-center justify-between border-b border-[#DFCFC0]/60 pb-2.5">
+            <span class="font-extrabold text-sm text-[#2C1A11]">۱. تنظیم بازه زمانی و تقسیم‌بندی</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#FBF8F4] border border-[#DFCFC0] text-[10.5px] font-bold text-[#5E4131]">حداکثر ۳۰ روز / ۳۰۰ اسلات</span>
+          </div>
+
+          <!-- Date Range -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="bulk-start-date" class="block font-bold text-[#2C1A11]">از تاریخ (میلادی / مرجع سیستم):</label>
+              <input
+                type="date"
+                id="bulk-start-date"
+                value="2026-11-01"
+                oninput="updateBulkSlotPreview()"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11]"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="bulk-end-date" class="block font-bold text-[#2C1A11]">تا تاریخ:</label>
+              <input
+                type="date"
+                id="bulk-end-date"
+                value="2026-11-10"
+                oninput="updateBulkSlotPreview()"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11]"
+              />
+            </div>
+          </div>
+
+          <!-- Daily Hour Window -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="bulk-start-time" class="block font-bold text-[#2C1A11]">ساعت شروع روزانه:</label>
+              <input
+                type="time"
+                id="bulk-start-time"
+                value="10:00"
+                oninput="updateBulkSlotPreview()"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11]"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="bulk-end-time" class="block font-bold text-[#2C1A11]">ساعت پایان روزانه:</label>
+              <input
+                type="time"
+                id="bulk-end-time"
+                value="19:00"
+                oninput="updateBulkSlotPreview()"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11]"
+              />
+            </div>
+          </div>
+
+          <!-- Duration, Buffer, Fee -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1.5">
+              <label for="bulk-slot-duration" class="block font-bold text-[#2C1A11]">مدت هر اسلات:</label>
+              <select
+                id="bulk-slot-duration"
+                onchange="updateBulkSlotPreview()"
+                class="w-full h-10 px-2.5 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11] cursor-pointer"
+              >
+                <option value="20">۲۰ دقیقه</option>
+                <option value="30">۳۰ دقیقه</option>
+                <option value="45" selected>۴۵ دقیقه (استاندارد)</option>
+                <option value="60">۶۰ دقیقه (یک‌ساعته)</option>
+                <option value="90">۹۰ دقیقه (عمیق)</option>
+                <option value="120">۱۲۰ دقیقه (کارگاهی)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="bulk-slot-buffer" class="block font-bold text-[#2C1A11]">فاصله بین اسلات‌ها:</label>
+              <select
+                id="bulk-slot-buffer"
+                onchange="updateBulkSlotPreview()"
+                class="w-full h-10 px-2.5 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11] cursor-pointer"
+              >
+                <option value="0" selected>بدون وقفه (۰ دقیقه)</option>
+                <option value="10">۱۰ دقیقه استراحت</option>
+                <option value="15">۱۵ دقیقه استراحت</option>
+                <option value="30">۳۰ دقیقه استراحت</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="bulk-slot-fee" class="block font-bold text-[#2C1A11]">تعرفه (تومان):</label>
+              <input
+                type="number"
+                id="bulk-slot-fee"
+                min="50000"
+                step="10000"
+                value="250000"
+                oninput="updateBulkSlotPreview()"
+                class="w-full h-10 px-3 rounded-[14px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-bold text-[#2C1A11] bank-input-num text-left dir-ltr"
+              />
+            </div>
+          </div>
+
+          <!-- Active Weekdays Selection -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#2C1A11]">روزهای فعال هفته در این بازه:</span>
+              <span class="text-[10.5px] text-[#5E4131]">برای حذف یک روز از تقویم کلیک کنید</span>
+            </div>
+            <div id="bulk-weekdays-container" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Live Calculation Preview Box -->
+          <div id="bulk-preview-box" class="bg-[#FBF8F4] border border-[#DFCFC0] rounded-[16px] p-3.5 space-y-2"></div>
+
+          <div id="bulk-form-error" class="hidden rounded-[12px] p-3 text-xs font-bold bg-rose-50 border border-rose-200 text-rose-800"></div>
+          <div id="bulk-save-feedback" class="hidden rounded-[12px] p-3 text-xs font-bold border"></div>
+
+          <button
+            type="submit"
+            id="bulk-generate-btn"
+            class="w-full h-11 rounded-[16px] bg-[#2C1A11] hover:bg-[#432A1C] text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer active:scale-98"
+          >
+            <svg width="16" height="16" class="w-4 h-4 text-[#8EC5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span>ایجاد خودکار و ذخیره اسلات‌ها در تقویم</span>
+          </button>
+        </form>
+
+        <!-- Right/End Column: Generated & Saved DB Slot Records -->
+        <div class="lg:col-span-6 bg-white rounded-[24px] border border-[#DFCFC0] p-4 sm:p-5 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFCFC0]/60 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-[#2C1A11]">۲. رکوردهای ذخیره‌شده در تقویم</span>
+              <span id="mentor-slots-total-pill" class="farsi-nums px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">۳ اسلات</span>
+            </div>
+            <button
+              type="button"
+              onclick="clearAllAvailableSlots()"
+              class="text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
+            >
+              پاک‌سازی همه اسلات‌های آزاد
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="mentor-slots-date-filter" class="font-bold text-[#5E4131] shrink-0">فیلتر روز:</label>
+            <select
+              id="mentor-slots-date-filter"
+              onchange="renderMentorSavedSlots()"
+              class="flex-1 h-9 px-3 rounded-[12px] bg-[#FBF8F4] border border-[#DFCFC0] focus:border-[#2C1A11] outline-none text-xs font-semibold text-[#2C1A11] cursor-pointer"
+            >
+              <option value="ALL">همه روزهای دارای اسلات</option>
+            </select>
+          </div>
+
+          <div id="mentor-saved-slots-container" class="space-y-3 max-h-[470px] overflow-y-auto pl-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Mentee Technical Badges & Learning History -->
     <section class="liquid-glass-card rounded-[32px] p-6 sm:p-8 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFCFC0]/60 pb-5">
@@ -700,43 +1031,53 @@
 
         <form onsubmit="handleSaveSlot(event)" class="space-y-4">
           <div class="space-y-1.5">
-            <label class="block text-xs font-bold text-[#2C1A11]">روز و تاریخ برگزاری (تقویم شمسی):</label>
+            <label for="new-slot-date" class="block text-xs font-bold text-[#2C1A11]">تاریخ برگزاری:</label>
             <input 
-              type="text" 
+              type="date" 
               id="new-slot-date" 
-              value="شنبه ۲۴ آبان ۱۴۰۵" 
+              value="2026-11-11" 
               class="w-full h-11 px-3.5 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-semibold text-[#2C1A11] outline-none focus:border-[#2C1A11]"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-[#2C1A11]">ساعت شروع جلسه:</label>
+              <label for="new-slot-time" class="block text-xs font-bold text-[#2C1A11]">ساعت شروع جلسه:</label>
               <input 
-                type="text" 
+                type="time" 
                 id="new-slot-time" 
-                value="۱۹:۳۰" 
+                value="19:30" 
                 class="w-full h-11 px-3.5 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-semibold text-[#2C1A11] outline-none focus:border-[#2C1A11]"
               />
             </div>
             <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-[#2C1A11]">مدت زمان نشست:</label>
-              <select class="w-full h-11 px-3 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-semibold text-[#2C1A11] outline-none">
-                <option value="45">۴۵ دقیقه (استاندارد پیرو)</option>
-                <option value="60">۶۰ دقیقه</option>
+              <label for="new-slot-duration" class="block text-xs font-bold text-[#2C1A11]">مدت زمان نشست:</label>
+              <select id="new-slot-duration" class="w-full h-11 px-3 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-semibold text-[#2C1A11] outline-none cursor-pointer">
+                <option value="20">۲۰ دقیقه (پاسخ سریع)</option>
+                <option value="30">۳۰ دقیقه (مشاوره کوتاه)</option>
+                <option value="45" selected>۴۵ دقیقه (استاندارد پیرو)</option>
+                <option value="60">۶۰ دقیقه (یک‌ساعته)</option>
+                <option value="90">۹۰ دقیقه (کارگاه عمیق)</option>
+                <option value="120">۱۲۰ دقیقه (طراحی جامع)</option>
               </select>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <label class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی منتور (تومان):</label>
+            <label for="new-slot-fee" class="block text-xs font-bold text-[#2C1A11]">تعرفه پیشنهادی منتور (تومان):</label>
             <input 
-              type="text" 
-              value="۲۵۰٬۰۰۰" 
-              class="w-full h-11 px-3.5 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-bold text-[#2C1A11] outline-none bank-input-num"
+              type="number" 
+              id="new-slot-fee"
+              min="50000"
+              step="10000"
+              value="250000" 
+              oninput="updateSingleSlotFeeShare()"
+              class="w-full h-11 px-3.5 rounded-[14px] bg-white border border-[#DFCFC0] text-xs font-bold text-[#2C1A11] outline-none focus:border-[#2C1A11] bank-input-num text-left dir-ltr"
             />
-            <p class="text-[10.5px] text-[#5E4131]">سهم شما ۹۰٪ (۲۲۵٬۰۰۰ تومان) + ۱۰٪ کارمزد پلتفرم پیرو (۲۵٬۰۰۰ تومان)</p>
+            <p id="new-slot-fee-share-note" class="text-[10.5px] text-[#5E4131] farsi-nums">سهم شما ۹۰٪ (۲۲۵٬۰۰۰ تومان) + ۱۰٪ کارمزد پلتفرم پیرو (۲۵٬۰۰۰ تومان)</p>
           </div>
+
+          <div id="new-slot-modal-error" class="hidden rounded-[12px] p-2.5 text-[11px] font-bold bg-rose-50 border border-rose-200 text-rose-800"></div>
 
           <div class="pt-2 flex items-center justify-end gap-3">
             <button 
@@ -1221,6 +1562,12 @@
         if (depositBtn) depositBtn.classList.remove('hidden');
         const becomeMentorBanner = document.getElementById('dashboard-become-mentor-banner');
         if (becomeMentorBanner) becomeMentorBanner.classList.remove('hidden');
+        const menteeDiscovery = document.getElementById('dashboard-mentee-discovery');
+        if (menteeDiscovery) menteeDiscovery.classList.remove('hidden');
+        const mentorExpertiseSection = document.getElementById('dashboard-mentor-expertise-section');
+        if (mentorExpertiseSection) mentorExpertiseSection.classList.add('hidden');
+        const mentorAvailSection = document.getElementById('dashboard-mentor-availability-section');
+        if (mentorAvailSection) mentorAvailSection.classList.add('hidden');
         const navMentorBtn = document.getElementById('nav-become-mentor-btn');
         if (navMentorBtn) navMentorBtn.classList.remove('hidden');
 
@@ -1247,6 +1594,18 @@
         if (depositBtn) depositBtn.classList.add('hidden');
         const becomeMentorBanner = document.getElementById('dashboard-become-mentor-banner');
         if (becomeMentorBanner) becomeMentorBanner.classList.add('hidden');
+        const menteeDiscovery = document.getElementById('dashboard-mentee-discovery');
+        if (menteeDiscovery) menteeDiscovery.classList.add('hidden');
+        const mentorExpertiseSection = document.getElementById('dashboard-mentor-expertise-section');
+        if (mentorExpertiseSection) {
+          mentorExpertiseSection.classList.remove('hidden');
+          if (typeof renderDashMentorEditor === 'function') renderDashMentorEditor();
+        }
+        const mentorAvailSection = document.getElementById('dashboard-mentor-availability-section');
+        if (mentorAvailSection) {
+          mentorAvailSection.classList.remove('hidden');
+          if (typeof initMentorAvailabilitySection === 'function') initMentorAvailabilitySection();
+        }
         const navMentorBtn = document.getElementById('nav-become-mentor-btn');
         if (navMentorBtn) navMentorBtn.classList.add('hidden');
 
@@ -1314,7 +1673,7 @@
 
         container.innerHTML = `
           <div class="bg-white/85 p-5 sm:p-5.5 rounded-[24px] border border-[#DFCFC0] shadow-2xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0">
-            <span class="text-xs text-[#5E4131] block font-semibold truncate h-4.5">جلسات تاییدشده و فعال</span>
+            <span class="text-xs text-[#5E4131] block font-semibold truncate h-5">جلسات تاییدشده و فعال</span>
             <div class="flex items-baseline justify-between h-8">
               <span class="text-2xl font-black text-[#2C1A11] farsi-nums">${upcomingCount}</span>
               ${upcomingBadge}
@@ -1322,7 +1681,7 @@
             <p class="text-[11px] text-[#5E4131] leading-snug h-6 flex items-center truncate">${upcomingSubtitle}</p>
           </div>
           <div class="bg-white/85 p-5 sm:p-5.5 rounded-[24px] border border-[#DFCFC0] shadow-2xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0">
-            <span class="text-xs text-[#5E4131] block font-semibold truncate h-4.5">مجموع ساعات مشاوره دریافت‌شده</span>
+            <span class="text-xs text-[#5E4131] block font-semibold truncate h-5">مجموع ساعات مشاوره دریافت‌شده</span>
             <div class="flex items-baseline justify-between h-8">
               <span class="text-2xl font-black text-[#2C1A11] farsi-nums">۳.۵ ساعت</span>
               <span class="text-[11px] font-bold text-[#2C1A11] bg-[#F2E8DA] px-2.5 py-0.5 rounded-full border border-[#DFCFC0]">۳ نشست پیشین</span>
@@ -1330,7 +1689,7 @@
             <p class="text-[11px] text-[#5E4131] leading-snug h-6 flex items-center truncate">آرشیو یادداشت‌های معماری (ADR) در دسترس</p>
           </div>
           <div class="bg-[#FFFDFB] p-5 sm:p-5.5 rounded-[24px] border-2 border-[#2C1A11]/20 hover:border-[#2C1A11]/45 shadow-xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0 transition-all">
-            <div class="flex items-center justify-between h-4.5">
+            <div class="flex items-center justify-between h-5">
               <div class="flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-[#2C1A11]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect width="20" height="14" x="2" y="5" rx="2"/>
@@ -1365,7 +1724,7 @@
 
         container.innerHTML = `
           <div class="bg-white/85 p-5 sm:p-5.5 rounded-[24px] border border-[#DFCFC0] shadow-2xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0">
-            <span class="text-xs text-[#5E4131] block font-semibold truncate h-4.5">درآمد خالص حاصل از جلسات (۹۰٪)</span>
+            <span class="text-xs text-[#5E4131] block font-semibold truncate h-5">درآمد خالص حاصل از جلسات (۹۰٪)</span>
             <div class="flex items-baseline justify-between h-8">
               <span class="text-2xl font-black text-emerald-800 farsi-nums">${mentorEarnings}</span>
               <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-200">آماده تسویه</span>
@@ -1373,7 +1732,7 @@
             <p class="text-[11px] text-[#5E4131] leading-snug h-6 flex items-center truncate">${mentorSubtitle}</p>
           </div>
           <div class="bg-white/85 p-5 sm:p-5.5 rounded-[24px] border border-[#DFCFC0] shadow-2xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0">
-            <span class="text-xs text-[#5E4131] block font-semibold truncate h-4.5">سهم شفاف کارمزد پلتفرم پیرو (۱۰٪)</span>
+            <span class="text-xs text-[#5E4131] block font-semibold truncate h-5">سهم شفاف کارمزد پلتفرم پیرو (۱۰٪)</span>
             <div class="flex items-baseline justify-between h-8">
               <span class="text-2xl font-black text-[#2C1A11] farsi-nums">۱۸۵٬۰۰۰ تومان</span>
               <span class="text-[11px] font-bold text-[#5E4131] bg-[#F2E8DA] px-2.5 py-0.5 rounded-full border border-[#DFCFC0]">زیرساخت و امنیت</span>
@@ -1381,7 +1740,7 @@
             <p class="text-[11px] text-[#5E4131] leading-snug h-6 flex items-center truncate">صورت‌حساب رسمی و مالیاتی شفاف در دسترس</p>
           </div>
           <div class="bg-white/85 p-5 sm:p-5.5 rounded-[24px] border border-[#DFCFC0] shadow-2xs flex flex-col justify-between h-[148px] sm:h-[154px] shrink-0">
-            <span class="text-xs text-[#5E4131] block font-semibold truncate h-4.5">شاخص رضایت و رتبه‌بندی کیفی</span>
+            <span class="text-xs text-[#5E4131] block font-semibold truncate h-5">شاخص رضایت و رتبه‌بندی کیفی</span>
             <div class="flex items-baseline justify-between h-8">
               <span class="text-2xl font-black text-[#2C1A11] farsi-nums"><svg class="w-5 h-5 text-amber-500 fill-amber-400 inline-block shrink-0 ml-1.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ۴.۹۵</span>
               <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300">از ۱۲ جلسه</span>
@@ -1412,7 +1771,7 @@
                   نوبت قبلی شما با موفقیت لغو شد و ۱۰۰٪ وجه آن به کیف پول شما مسترد گردید. برای رزرو جلسه جدید، از کاتالوگ منتورها اقدام نمایید.
                 </p>
                 <div class="pt-2">
-                  <a href="peyroo_figma_landing.html#catalog-section" class="h-10 px-5 rounded-[14px] bg-[#2C1A11] hover:bg-[#432A1C] text-white text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all">
+                  <a href="peyroo_figma_landing.html#mentors" class="h-10 px-5 rounded-[14px] bg-[#2C1A11] hover:bg-[#432A1C] text-white text-xs font-bold inline-flex items-center gap-2 shadow-xs transition-all">
                     <span>+ رزرو جلسه جدید با منتور</span>
                   </a>
                 </div>
@@ -1785,7 +2144,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-[#DFCFC0]/50">
                   <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     <a 
-                      href="peyroo_figma_landing.html#catalog-section" 
+                      href="peyroo_figma_landing.html#mentors" 
                       class="h-9 sm:h-9.5 px-3.5 sm:px-4 rounded-[12px] bg-[#2C1A11] hover:bg-[#432A1C] text-white font-bold text-[11px] sm:text-xs inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0"
                     >
                       <svg class="w-3.5 h-3.5 text-white/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1873,11 +2232,577 @@
 
     function handleDashboardAction() {
       if (currentDashboardMode === 'mentee') {
-        window.location.href = 'peyroo_figma_landing.html#catalog-section';
+        window.location.href = 'peyroo_figma_landing.html#mentors';
       } else {
         openMentorSlotModal();
       }
     }
+
+    // =========================================================================
+    // MENTEE QUICK DISCOVERY & MENTOR EXPERTISE EDITOR LOGIC (8 FIELDS / 49 SKILLS)
+    // =========================================================================
+    const DASH_FIELDS_TAXONOMY = [
+      {
+        id: 'backend-distributed',
+        fa: 'بک‌اند و سیستم‌های توزیع‌شده',
+        en: 'Backend & Distributed Systems',
+        aliases: ['backend', 'distributed', 'بک اند', 'بک‌اند', 'توزیع شده', 'همروندی'],
+        skills: [
+          { id: 'distributed-systems', fa: 'سیستم‌های توزیع‌شده', en: 'Distributed Systems', aliases: ['distributed', 'توزیع شده'] },
+          { id: 'golang', fa: 'Golang', en: 'Go', aliases: ['go', 'golang', 'گو', 'گولنگ'] },
+          { id: 'java-spring', fa: 'Java / Spring', en: 'Java & Spring Boot', aliases: ['java', 'spring', 'جاوا'] },
+          { id: 'microservices', fa: 'Microservices', en: 'Microservices', aliases: ['میکروسرویس'] },
+          { id: 'kafka', fa: 'Kafka', en: 'Apache Kafka', aliases: ['کافکا', 'رویدادمحور'] },
+          { id: 'grpc', fa: 'gRPC', en: 'gRPC & Protobuf', aliases: ['جی آر پی سی'] }
+        ]
+      },
+      {
+        id: 'database-data',
+        fa: 'پایگاه داده و مهندسی داده',
+        en: 'Database & Data Engineering',
+        aliases: ['database', 'db', 'sql', 'دیتابیس', 'پایگاه داده', 'مهندسی داده'],
+        skills: [
+          { id: 'postgresql', fa: 'PostgreSQL', en: 'PostgreSQL', aliases: ['postgres', 'pg', 'پستگرس', 'sql'] },
+          { id: 'database-internals', fa: 'Database Internals', en: 'Database Internals', aliases: ['internals', 'اینترنالز'] },
+          { id: 'query-tuning', fa: 'Query Tuning', en: 'Query Tuning', aliases: ['کوئری', 'ایندکس'] },
+          { id: 'redis', fa: 'Redis', en: 'Redis', aliases: ['ردیس', 'کشینگ'] },
+          { id: 'clickhouse', fa: 'ClickHouse', en: 'ClickHouse', aliases: ['کلیک هاوس', 'olap'] },
+          { id: 'apache-spark', fa: 'Apache Spark', en: 'Apache Spark', aliases: ['spark', 'اسپارک'] },
+          { id: 'data-pipelines', fa: 'Data Pipelines', en: 'Data Pipelines', aliases: ['پایپلاین داده', 'etl'] }
+        ]
+      },
+      {
+        id: 'cloud-sre',
+        fa: 'کلاد، دوآپس و قابلیت اطمینان',
+        en: 'Cloud, DevOps & SRE',
+        aliases: ['cloud', 'devops', 'sre', 'کلاد', 'ابر', 'دوآپس'],
+        skills: [
+          { id: 'kubernetes', fa: 'Kubernetes', en: 'Kubernetes (K8s)', aliases: ['k8s', 'کوبرنتیز'] },
+          { id: 'docker', fa: 'Docker', en: 'Docker', aliases: ['داکر', 'کانتینر'] },
+          { id: 'linux', fa: 'Linux', en: 'Linux Kernel', aliases: ['لینوکس'] },
+          { id: 'observability', fa: 'Observability', en: 'Observability', aliases: ['مانیتورینگ'] },
+          { id: 'opentelemetry', fa: 'OpenTelemetry', en: 'OpenTelemetry', aliases: ['otel'] },
+          { id: 'devops', fa: 'DevOps', en: 'DevOps', aliases: ['دوآپس'] },
+          { id: 'ci-cd', fa: 'CI/CD', en: 'CI/CD Pipelines', aliases: ['سی آی سی دی'] },
+          { id: 'terraform', fa: 'Terraform', en: 'Terraform (IaC)', aliases: ['ترافرم'] }
+        ]
+      },
+      {
+        id: 'frontend-web',
+        fa: 'فرانت‌اند و معماری وب',
+        en: 'Frontend & Web Architecture',
+        aliases: ['frontend', 'web', 'فرانت', 'فرانت‌اند', 'وب'],
+        skills: [
+          { id: 'react', fa: 'React', en: 'React.js', aliases: ['ریاکت', 'ری‌اکت'] },
+          { id: 'nextjs', fa: 'Next.js', en: 'Next.js', aliases: ['نکست'] },
+          { id: 'typescript', fa: 'TypeScript', en: 'TypeScript', aliases: ['ts', 'تایپ‌اسکریپت'] },
+          { id: 'design-systems', fa: 'Design Systems', en: 'Design Systems', aliases: ['دیزاین سیستم'] },
+          { id: 'web-performance', fa: 'Web Performance', en: 'Web Performance', aliases: ['پرفورمنس وب'] },
+          { id: 'micro-frontends', fa: 'Micro-Frontends', en: 'Micro-Frontends', aliases: ['میکروفرانت‌اند'] }
+        ]
+      },
+      {
+        id: 'ai-ml',
+        fa: 'هوش مصنوعی، یادگیری ماشین و LLM',
+        en: 'AI, Machine Learning & MLOps',
+        aliases: ['ai', 'ml', 'llm', 'هوش مصنوعی', 'یادگیری ماشین'],
+        skills: [
+          { id: 'llm-engineering', fa: 'LLM Engineering', en: 'LLM Engineering', aliases: ['llm', 'ال‌ال‌ام'] },
+          { id: 'rag', fa: 'RAG', en: 'RAG & Vector Search', aliases: ['رگ'] },
+          { id: 'pytorch', fa: 'PyTorch', en: 'PyTorch', aliases: ['پایتورچ'] },
+          { id: 'mlops', fa: 'MLOps', en: 'MLOps', aliases: ['ام‌ال‌اپس'] },
+          { id: 'persian-nlp', fa: 'NLP فارسی', en: 'Persian NLP', aliases: ['nlp'] },
+          { id: 'recommender-systems', fa: 'Recommender Systems', en: 'Recommender Systems', aliases: ['پیشنهادگر'] }
+        ]
+      },
+      {
+        id: 'security-appsec',
+        fa: 'امنیت نرم‌افزار و رمزنگاری',
+        en: 'Security, AppSec & DevSecOps',
+        aliases: ['security', 'appsec', 'امنیت', 'امنیت نرم‌افزار', 'رمزنگاری'],
+        skills: [
+          { id: 'appsec', fa: 'AppSec', en: 'Application Security', aliases: ['امنیت اپلیکیشن', 'امنیت'] },
+          { id: 'owasp', fa: 'OWASP', en: 'OWASP Top 10 & ASVS', aliases: ['اواسپ'] },
+          { id: 'iam-oauth2', fa: 'IAM & OAuth2', en: 'IAM, OAuth2 & OIDC', aliases: ['oauth', 'jwt'] },
+          { id: 'penetration-testing', fa: 'Penetration Testing', en: 'Penetration Testing', aliases: ['پنتست', 'تست نفوذ'] },
+          { id: 'cryptography', fa: 'Cryptography', en: 'Applied Cryptography', aliases: ['رمزنگاری'] },
+          { id: 'zero-trust', fa: 'Zero Trust', en: 'Zero Trust Architecture', aliases: ['زیرو تراست'] }
+        ]
+      },
+      {
+        id: 'mobile',
+        fa: 'توسعه موبایل',
+        en: 'Mobile Engineering',
+        aliases: ['mobile', 'android', 'ios', 'موبایل', 'اندروید'],
+        skills: [
+          { id: 'android-kotlin', fa: 'Android / Kotlin', en: 'Android & Kotlin', aliases: ['android', 'kotlin', 'اندروید'] },
+          { id: 'ios-swift', fa: 'iOS / Swift', en: 'iOS & SwiftUI', aliases: ['ios', 'swift'] },
+          { id: 'flutter', fa: 'Flutter', en: 'Flutter & Dart', aliases: ['فلاتر'] },
+          { id: 'react-native', fa: 'React Native', en: 'React Native', aliases: ['ریاکت نیتیو'] },
+          { id: 'mobile-architecture', fa: 'Mobile Architecture', en: 'Mobile Architecture', aliases: ['معماری موبایل'] }
+        ]
+      },
+      {
+        id: 'leadership-arch',
+        fa: 'معماری سیستم و راهبری فنی',
+        en: 'System Architecture & Tech Leadership',
+        aliases: ['architecture', 'leadership', 'معماری', 'راهبری فنی'],
+        skills: [
+          { id: 'system-design', fa: 'System Design', en: 'System Design', aliases: ['سیستم دیزاین'] },
+          { id: 'ddd', fa: 'DDD', en: 'Domain-Driven Design', aliases: ['دامنه محور'] },
+          { id: 'engineering-management', fa: 'Engineering Management', en: 'Engineering Management', aliases: ['مدیریت فنی'] },
+          { id: 'staff-career', fa: 'Staff+ Career', en: 'Staff+ & Senior Career', aliases: ['ارتقای شغلی'] },
+          { id: 'code-review-adr', fa: 'Code Review & ADR', en: 'Code Review & ADR', aliases: ['بازبینی کد', 'adr'] }
+        ]
+      }
+    ];
+
+    const DASH_FIELD_MAP = {};
+    const DASH_SKILL_MAP = {};
+    DASH_FIELDS_TAXONOMY.forEach(f => {
+      DASH_FIELD_MAP[f.id] = f;
+      f.skills.forEach(s => {
+        DASH_SKILL_MAP[s.id] = { ...s, fieldId: f.id, fieldFa: f.fa };
+      });
+    });
+
+    function dashEscapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function dashNormalizeText(str) {
+      if (!str) return '';
+      return String(str)
+        .toLowerCase()
+        .replace(/[ي]/g, 'ی')
+        .replace(/[ى]/g, 'ی')
+        .replace(/[ك]/g, 'ک')
+        .replace(/[ة]/g, 'ه')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[\u200c\-_./]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function dashMatches(target, query) {
+      const nq = dashNormalizeText(query);
+      if (!nq) return true;
+      const nt = dashNormalizeText(target);
+      return nt.includes(nq) || nt.replace(/\s+/g, '').includes(nq.replace(/\s+/g, ''));
+    }
+
+    // --- Mentee Quick Discovery Autocomplete ---
+    let dashDiscoverOptions = [];
+    let dashDiscoverActiveIdx = -1;
+
+    function closeDashDiscoverAutocomplete() {
+      const dd = document.getElementById('dash-discover-autocomplete');
+      const input = document.getElementById('dash-discover-input');
+      if (dd) dd.classList.add('hidden');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      dashDiscoverActiveIdx = -1;
+    }
+
+    function handleDashDiscoverInput() {
+      dashDiscoverActiveIdx = -1;
+      renderDashDiscoverAutocomplete();
+    }
+
+    function renderDashDiscoverAutocomplete() {
+      const input = document.getElementById('dash-discover-input');
+      const dd = document.getElementById('dash-discover-autocomplete');
+      if (!input || !dd) return;
+
+      const q = input.value.trim();
+      const matchedFields = q
+        ? DASH_FIELDS_TAXONOMY.filter(f => dashMatches(f.fa, q) || dashMatches(f.en, q) || f.aliases.some(a => dashMatches(a, q))).slice(0, 3)
+        : DASH_FIELDS_TAXONOMY.slice(0, 4);
+      const matchedSkills = q
+        ? Object.values(DASH_SKILL_MAP).filter(s => dashMatches(s.fa, q) || dashMatches(s.en, q) || s.aliases.some(a => dashMatches(a, q))).slice(0, 5)
+        : [DASH_SKILL_MAP['postgresql'], DASH_SKILL_MAP['react'], DASH_SKILL_MAP['llm-engineering'], DASH_SKILL_MAP['appsec']].filter(Boolean);
+
+      dashDiscoverOptions = [];
+      let html = '<div class="max-h-[280px] overflow-y-auto divide-y divide-[#DFCFC0]/50">';
+
+      if (matchedFields.length > 0) {
+        html += `<div class="py-1.5"><div class="px-3.5 py-1 text-[10.5px] font-bold text-[#5E4131]">حوزه‌های تخصصی</div>`;
+        matchedFields.forEach(f => {
+          const idx = dashDiscoverOptions.length;
+          dashDiscoverOptions.push({ type: 'field', id: f.id });
+          html += `
+            <button type="button" role="option" onclick="navigateToLandingSearch(${idx})" class="w-full px-3.5 py-2 flex items-center justify-between text-right cursor-pointer ${idx === dashDiscoverActiveIdx ? 'bg-[#F3F8FF]' : 'hover:bg-[#FBF8F4]'}">
+              <div>
+                <div class="text-xs font-bold text-[#2C1A11]">${dashEscapeHtml(f.fa)}</div>
+                <div class="text-[10.5px] text-[#5E4131]">${dashEscapeHtml(f.en)}</div>
+              </div>
+              <span class="text-[10.5px] font-bold text-[#5E4131] bg-[#F2E8DA] px-2 py-0.5 rounded-full">حوزه</span>
+            </button>
+          `;
+        });
+        html += '</div>';
+      }
+
+      if (matchedSkills.length > 0) {
+        html += `<div class="py-1.5"><div class="px-3.5 py-1 text-[10.5px] font-bold text-[#5E4131]">مهارت‌ها و فناوری‌ها</div>`;
+        matchedSkills.forEach(s => {
+          const idx = dashDiscoverOptions.length;
+          dashDiscoverOptions.push({ type: 'skill', id: s.id });
+          html += `
+            <button type="button" role="option" onclick="navigateToLandingSearch(${idx})" class="w-full px-3.5 py-2 flex items-center justify-between text-right cursor-pointer ${idx === dashDiscoverActiveIdx ? 'bg-[#F3F8FF]' : 'hover:bg-[#FBF8F4]'}">
+              <div>
+                <div class="text-xs font-bold text-[#2C1A11]">${dashEscapeHtml(s.fa)}</div>
+                <div class="text-[10.5px] text-[#5E4131]">${dashEscapeHtml(s.fieldFa)}</div>
+              </div>
+              <span class="text-[10.5px] font-bold text-[#2C1A11] bg-[#F3F8FF] border border-[#8EC5FF] px-2 py-0.5 rounded-full">تخصص</span>
+            </button>
+          `;
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+      if (dashDiscoverOptions.length === 0) {
+        dd.classList.add('hidden');
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function navigateToLandingSearch(idx) {
+      const opt = dashDiscoverOptions[idx];
+      if (!opt) return;
+      if (opt.type === 'field') {
+        window.location.href = `peyroo_figma_landing.html?field=${encodeURIComponent(opt.id)}#mentors`;
+      } else if (opt.type === 'skill') {
+        window.location.href = `peyroo_figma_landing.html?skill=${encodeURIComponent(opt.id)}#mentors`;
+      }
+    }
+
+    function handleDashDiscoverKeydown(e) {
+      const dd = document.getElementById('dash-discover-autocomplete');
+      const isOpen = dd && !dd.classList.contains('hidden');
+      if (!isOpen) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        dashDiscoverActiveIdx = (dashDiscoverActiveIdx + 1) % dashDiscoverOptions.length;
+        renderDashDiscoverAutocomplete();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        dashDiscoverActiveIdx = (dashDiscoverActiveIdx - 1 + dashDiscoverOptions.length) % dashDiscoverOptions.length;
+        renderDashDiscoverAutocomplete();
+      } else if (e.key === 'Enter' && dashDiscoverActiveIdx >= 0) {
+        e.preventDefault();
+        navigateToLandingSearch(dashDiscoverActiveIdx);
+      } else if (e.key === 'Escape') {
+        closeDashDiscoverAutocomplete();
+      }
+    }
+
+    function submitDashDiscovery(e) {
+      e.preventDefault();
+      const input = document.getElementById('dash-discover-input');
+      const q = (input?.value || '').trim();
+      if (!q) {
+        window.location.href = 'peyroo_figma_landing.html#mentors';
+        return;
+      }
+      const nq = dashNormalizeText(q);
+      const exactField = DASH_FIELDS_TAXONOMY.find(f => dashNormalizeText(f.fa) === nq || dashNormalizeText(f.en) === nq || f.aliases.some(a => dashNormalizeText(a) === nq));
+      if (exactField) {
+        window.location.href = `peyroo_figma_landing.html?field=${encodeURIComponent(exactField.id)}#mentors`;
+        return;
+      }
+      const exactSkill = Object.values(DASH_SKILL_MAP).find(s => dashNormalizeText(s.fa) === nq || dashNormalizeText(s.en) === nq || s.aliases.some(a => dashNormalizeText(a) === nq));
+      if (exactSkill) {
+        window.location.href = `peyroo_figma_landing.html?skill=${encodeURIComponent(exactSkill.id)}#mentors`;
+        return;
+      }
+      window.location.href = `peyroo_figma_landing.html?q=${encodeURIComponent(q)}#mentors`;
+    }
+
+    // --- Mentor Mode Expertise Profile Editor ---
+    const dashMentorSelectedSkills = ['database-internals', 'query-tuning', 'redis', 'postgresql', 'clickhouse'];
+    const dashMentorCustomProposals = [];
+    let dashMentorExplorerOpen = false;
+    let dashMentorActiveFieldId = DASH_FIELDS_TAXONOMY[1].id;
+    let dashMentorOptions = [];
+    let dashMentorActiveIdx = -1;
+
+    function renderDashMentorEditor() {
+      const chipsEl = document.getElementById('dash-mentor-selected-chips');
+      if (chipsEl) {
+        const canonicalHtml = dashMentorSelectedSkills.map(id => {
+          const s = DASH_SKILL_MAP[id];
+          if (!s) return '';
+          return `
+            <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#F3F8FF] border border-[#8EC5FF] text-[#2C1A11] text-[11px] font-bold shrink-0">
+              <span>${dashEscapeHtml(s.fa)}</span>
+              <button type="button" onclick="event.stopPropagation(); toggleDashMentorSkill('${s.id}')" class="w-4 h-4 rounded-full hover:bg-[#8EC5FF]/35 inline-flex items-center justify-center cursor-pointer" aria-label="حذف ${dashEscapeHtml(s.fa)}">
+                <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+              </button>
+            </span>
+          `;
+        }).join('');
+
+        const customHtml = dashMentorCustomProposals.map((label, idx) => `
+          <span class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full bg-[#F5E9CF] border border-amber-300 text-[#79551F] text-[11px] font-bold shrink-0">
+            <span>${dashEscapeHtml(label)}</span>
+            <span class="text-[9.5px] bg-white/80 px-1.5 py-0.5 rounded-full">پیشنهادی</span>
+            <button type="button" onclick="event.stopPropagation(); removeDashMentorCustom(${idx})" class="w-4 h-4 rounded-full hover:bg-amber-200/70 inline-flex items-center justify-center cursor-pointer">
+              <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+            </button>
+          </span>
+        `).join('');
+
+        chipsEl.innerHTML = canonicalHtml + customHtml;
+      }
+
+      if (dashMentorExplorerOpen) {
+        renderDashMentorExplorer();
+      }
+    }
+
+    function toggleDashMentorSkill(skillId) {
+      const idx = dashMentorSelectedSkills.indexOf(skillId);
+      if (idx === -1) dashMentorSelectedSkills.push(skillId);
+      else dashMentorSelectedSkills.splice(idx, 1);
+      renderDashMentorEditor();
+      const dd = document.getElementById('dash-mentor-autocomplete');
+      if (dd && !dd.classList.contains('hidden')) renderDashMentorAutocomplete();
+    }
+
+    function removeDashMentorCustom(idx) {
+      dashMentorCustomProposals.splice(idx, 1);
+      renderDashMentorEditor();
+    }
+
+    function addDashMentorCustom(rawLabel) {
+      const label = (rawLabel || '').replace(/[<>]/g, '').trim();
+      if (!label) return;
+      const nLabel = dashNormalizeText(label);
+      const exact = Object.values(DASH_SKILL_MAP).find(s => dashNormalizeText(s.fa) === nLabel || dashNormalizeText(s.en) === nLabel);
+      if (exact) {
+        if (!dashMentorSelectedSkills.includes(exact.id)) dashMentorSelectedSkills.push(exact.id);
+      } else if (!dashMentorCustomProposals.some(p => dashNormalizeText(p) === nLabel)) {
+        dashMentorCustomProposals.push(label);
+      }
+      renderDashMentorEditor();
+    }
+
+    function closeDashMentorAutocomplete() {
+      const dd = document.getElementById('dash-mentor-autocomplete');
+      const input = document.getElementById('dash-mentor-expertise-input');
+      if (dd) dd.classList.add('hidden');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      dashMentorActiveIdx = -1;
+    }
+
+    function handleDashMentorInput() {
+      dashMentorActiveIdx = -1;
+      renderDashMentorAutocomplete();
+    }
+
+    function renderDashMentorAutocomplete() {
+      const input = document.getElementById('dash-mentor-expertise-input');
+      const dd = document.getElementById('dash-mentor-autocomplete');
+      if (!input || !dd) return;
+
+      const q = input.value.trim();
+      const allSkills = Object.values(DASH_SKILL_MAP);
+      const matched = q
+        ? allSkills.filter(s => dashMatches(s.fa, q) || dashMatches(s.en, q) || dashMatches(s.fieldFa, q) || s.aliases.some(a => dashMatches(a, q))).slice(0, 7)
+        : allSkills.slice(0, 6);
+
+      const nq = dashNormalizeText(q);
+      const hasExact = nq && allSkills.some(s => dashNormalizeText(s.fa) === nq || dashNormalizeText(s.en) === nq);
+
+      dashMentorOptions = [];
+      let html = '<div class="max-h-[260px] overflow-y-auto divide-y divide-[#DFCFC0]/50">';
+
+      if (matched.length > 0) {
+        html += '<div class="py-1.5">';
+        matched.forEach(s => {
+          const idx = dashMentorOptions.length;
+          dashMentorOptions.push({ type: 'skill', id: s.id });
+          const isSel = dashMentorSelectedSkills.includes(s.id);
+          html += `
+            <button type="button" role="option" onclick="selectDashMentorOption(${idx})" class="w-full px-3.5 py-2 flex items-center justify-between text-right cursor-pointer ${idx === dashMentorActiveIdx ? 'bg-[#F3F8FF]' : 'hover:bg-[#FBF8F4]'}">
+              <div>
+                <div class="text-xs font-bold text-[#2C1A11]">${dashEscapeHtml(s.fa)}</div>
+                <div class="text-[10.5px] text-[#5E4131]">${dashEscapeHtml(s.fieldFa)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSel ? 'bg-emerald-100 text-emerald-800' : 'bg-[#F2E8DA] text-[#2C1A11]'}">${isSel ? 'فعال' : '+ افزودن'}</span>
+            </button>
+          `;
+        });
+        html += '</div>';
+      }
+
+      if (q && !hasExact) {
+        const idx = dashMentorOptions.length;
+        dashMentorOptions.push({ type: 'custom', label: q });
+        html += `
+          <div class="py-1.5">
+            <button type="button" role="option" onclick="selectDashMentorOption(${idx})" class="w-full px-3.5 py-2 flex items-center justify-between text-right cursor-pointer ${idx === dashMentorActiveIdx ? 'bg-[#F3F8FF]' : 'bg-[#FFF9EE] hover:bg-[#F5E9CF]/70'}">
+              <div>
+                <div class="text-xs font-bold text-[#2C1A11]">+ پیشنهاد تخصص جدید «${dashEscapeHtml(q)}»</div>
+                <div class="text-[10.5px] text-[#79551F]">ارسال برای تایید مدیر سیستم</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#F5E9CF] border border-amber-300 text-[#79551F] text-[10px] font-bold">پیشنهادی</span>
+            </button>
+          </div>
+        `;
+      }
+
+      html += '</div>';
+      if (dashMentorOptions.length === 0) {
+        dd.classList.add('hidden');
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function selectDashMentorOption(idx) {
+      const opt = dashMentorOptions[idx];
+      const input = document.getElementById('dash-mentor-expertise-input');
+      if (!opt) return;
+      if (opt.type === 'skill') toggleDashMentorSkill(opt.id);
+      else if (opt.type === 'custom') addDashMentorCustom(opt.label);
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      dashMentorActiveIdx = -1;
+      renderDashMentorAutocomplete();
+    }
+
+    function handleDashMentorKeydown(e) {
+      const input = document.getElementById('dash-mentor-expertise-input');
+      const dd = document.getElementById('dash-mentor-autocomplete');
+      const isOpen = dd && !dd.classList.contains('hidden');
+      if (e.key === 'Backspace' && input && !input.value) {
+        if (dashMentorCustomProposals.length > 0) {
+          dashMentorCustomProposals.pop();
+          renderDashMentorEditor();
+          return;
+        }
+        if (dashMentorSelectedSkills.length > 0) {
+          dashMentorSelectedSkills.pop();
+          renderDashMentorEditor();
+          return;
+        }
+      }
+      if (!isOpen) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        dashMentorActiveIdx = (dashMentorActiveIdx + 1) % dashMentorOptions.length;
+        renderDashMentorAutocomplete();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        dashMentorActiveIdx = (dashMentorActiveIdx - 1 + dashMentorOptions.length) % dashMentorOptions.length;
+        renderDashMentorAutocomplete();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (dashMentorActiveIdx >= 0 && dashMentorOptions[dashMentorActiveIdx]) {
+          selectDashMentorOption(dashMentorActiveIdx);
+        } else if (dashMentorOptions.length > 0) {
+          selectDashMentorOption(0);
+        }
+      } else if (e.key === 'Escape') {
+        closeDashMentorAutocomplete();
+      }
+    }
+
+    function toggleDashMentorExplorer() {
+      const panel = document.getElementById('dash-mentor-explorer-panel');
+      const toggle = document.getElementById('dash-mentor-explorer-toggle');
+      const chevron = document.getElementById('dash-mentor-explorer-chevron');
+      if (!panel) return;
+      dashMentorExplorerOpen = !dashMentorExplorerOpen;
+      panel.classList.toggle('hidden', !dashMentorExplorerOpen);
+      if (toggle) toggle.setAttribute('aria-expanded', dashMentorExplorerOpen ? 'true' : 'false');
+      if (chevron) chevron.classList.toggle('rotate-180', dashMentorExplorerOpen);
+      if (dashMentorExplorerOpen) renderDashMentorExplorer();
+    }
+
+    function setDashMentorExplorerField(fieldId) {
+      dashMentorActiveFieldId = fieldId;
+      renderDashMentorExplorer();
+    }
+
+    function renderDashMentorExplorer() {
+      const fieldsCol = document.getElementById('dash-mentor-explorer-fields');
+      const skillsCol = document.getElementById('dash-mentor-explorer-skills');
+      if (!fieldsCol || !skillsCol) return;
+
+      fieldsCol.innerHTML = '<div class="text-[11px] font-bold text-[#5E4131] px-2 pb-1">۱. انتخاب حوزه</div>' +
+        DASH_FIELDS_TAXONOMY.map(f => {
+          const active = f.id === dashMentorActiveFieldId;
+          return `
+            <button type="button" onclick="setDashMentorExplorerField('${f.id}')" class="w-full px-3 py-2 rounded-[14px] text-right flex items-center justify-between gap-2 transition-all cursor-pointer ${active ? 'bg-white border border-[#2C1A11] text-[#2C1A11] font-bold shadow-2xs' : 'bg-transparent hover:bg-white/80 border border-transparent text-[#5E4131] font-medium'}">
+              <span class="text-xs truncate">${dashEscapeHtml(f.fa)}</span>
+            </button>
+          `;
+        }).join('');
+
+      const activeField = DASH_FIELD_MAP[dashMentorActiveFieldId] || DASH_FIELDS_TAXONOMY[0];
+      skillsCol.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-[#2C1A11] pb-1.5 border-b border-[#DFCFC0]/70">${dashEscapeHtml(activeField.fa)}</div>
+          <div class="flex flex-wrap gap-2">
+            ${activeField.skills.map(s => {
+              const selected = dashMentorSelectedSkills.includes(s.id);
+              return `
+                <button type="button" onclick="toggleDashMentorSkill('${s.id}')" class="h-9 px-3 rounded-[12px] text-xs transition-all cursor-pointer inline-flex items-center gap-1.5 ${selected ? 'bg-[#F3F8FF] border-2 border-[#8EC5FF] text-[#2C1A11] font-bold shadow-2xs' : 'bg-white border border-[#DFCFC0] hover:border-[#2C1A11] text-[#2C1A11] font-medium'}">
+                  ${selected ? '<svg class="w-3.5 h-3.5 text-[#2C1A11]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                  <span>${dashEscapeHtml(s.fa)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveMentorExpertiseProfile() {
+      const feedback = document.getElementById('dash-mentor-save-feedback');
+      const total = dashMentorSelectedSkills.length + dashMentorCustomProposals.length;
+      if (!feedback) return;
+      feedback.classList.remove('hidden');
+
+      if (total < 1) {
+        feedback.className = 'rounded-[14px] p-3 text-xs font-bold border bg-rose-50 border-rose-200 text-rose-800';
+        feedback.textContent = 'مطابق FR-005، حداقل ۱ تخصص فنی باید در پروفایل عمومی منتور فعال باشد.';
+        return;
+      }
+
+      const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      const toFa = n => String(n).replace(/\d/g, d => persianDigits[d]);
+      feedback.className = 'rounded-[14px] p-3 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
+      feedback.textContent = `تغییرات پروفایل با موفقیت ذخیره شد (${toFa(dashMentorSelectedSkills.length)} تخصص رسمی فعال` +
+        (dashMentorCustomProposals.length > 0 ? ` + ${toFa(dashMentorCustomProposals.length)} پیشنهاد در انتظار تایید مدیر` : '') +
+        ').';
+    }
+
+    document.addEventListener('click', (e) => {
+      const dWrap = document.getElementById('dash-discover-wrapper');
+      if (dWrap && !dWrap.contains(e.target)) closeDashDiscoverAutocomplete();
+      const mWrap = document.getElementById('dash-mentor-combobox-wrapper');
+      if (mWrap && !mWrap.contains(e.target)) closeDashMentorAutocomplete();
+    });
 
     function copySessionUrl() {
       const urlText = document.getElementById('session-meet-url');
@@ -1994,8 +2919,492 @@
       setSessionTab('cancelled');
     }
 
+    // =========================================================================
+    // MENTOR AVAILABILITY & BULK SLOT GENERATOR + PERSISTENT DB-STYLE STORE
+    // =========================================================================
+    const MENTOR_SLOTS_STORAGE_KEY = 'peyroo_mentor_slots_v1';
+    const MAX_BULK_RANGE_DAYS = 30;
+    const MAX_BULK_BATCH_SLOTS = 300;
+    const BULK_WEEKDAYS_CONFIG = [
+      { dayIdx: 6, label: 'شنبه' },
+      { dayIdx: 0, label: 'یکشنبه' },
+      { dayIdx: 1, label: 'دوشنبه' },
+      { dayIdx: 2, label: 'سه‌شنبه' },
+      { dayIdx: 3, label: 'چهارشنبه' },
+      { dayIdx: 4, label: 'پنج‌شنبه' },
+      { dayIdx: 5, label: 'جمعه' }
+    ];
+
+    let bulkSelectedWeekdays = new Set([0, 1, 2, 3, 4, 5, 6]);
+    let mentorSavedSlots = [];
+    let mentorSlotsLoaded = false;
+
+    function toFaDigits(val) {
+      const digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(val).replace(/\d/g, d => digits[d]);
+    }
+
+    function parseIsoDateLocalNoon(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0, 0);
+    }
+
+    function formatIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatJalaliDate(isoStr) {
+      const dt = parseIsoDateLocalNoon(isoStr);
+      if (!dt) return isoStr;
+      try {
+        return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(dt);
+      } catch (err) {
+        return isoStr;
+      }
+    }
+
+    function timeStrToMinutes(hhmm) {
+      if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return NaN;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTimeStr(mins) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function loadMentorSlotsFromStorage() {
+      if (mentorSlotsLoaded) return;
+      mentorSlotsLoaded = true;
+      try {
+        const raw = localStorage.getItem(MENTOR_SLOTS_STORAGE_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            mentorSavedSlots = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback cleanly to initial seeded slots
+      }
+
+      mentorSavedSlots = [
+        {
+          id: 'SLT-SEED-101',
+          ruleId: null,
+          dateIso: '2026-11-12',
+          startTime: '18:00',
+          endTime: '18:45',
+          durationMinutes: 45,
+          feeToman: 250000,
+          status: 'AVAILABLE',
+          createdAt: '2026-11-01T08:00:00Z'
+        },
+        {
+          id: 'SLT-SEED-102',
+          ruleId: null,
+          dateIso: '2026-11-12',
+          startTime: '19:30',
+          endTime: '20:15',
+          durationMinutes: 45,
+          feeToman: 250000,
+          status: 'AVAILABLE',
+          createdAt: '2026-11-01T08:00:00Z'
+        },
+        {
+          id: 'SLT-SEED-103',
+          ruleId: null,
+          dateIso: '2026-11-14',
+          startTime: '17:00',
+          endTime: '18:00',
+          durationMinutes: 60,
+          feeToman: 320000,
+          status: 'AVAILABLE',
+          createdAt: '2026-11-01T08:00:00Z'
+        }
+      ];
+      saveMentorSlotsToStorage();
+    }
+
+    function saveMentorSlotsToStorage() {
+      try {
+        localStorage.setItem(MENTOR_SLOTS_STORAGE_KEY, JSON.stringify(mentorSavedSlots));
+      } catch (err) {
+        // Ignore quota errors in constrained private mode
+      }
+    }
+
+    function slotOverlapsExisting(dateIso, startMin, endMin) {
+      return mentorSavedSlots.some(existing => {
+        if (existing.dateIso !== dateIso) return false;
+        const eStart = timeStrToMinutes(existing.startTime);
+        const eEnd = timeStrToMinutes(existing.endTime);
+        return startMin < eEnd && eStart < endMin;
+      });
+    }
+
+    function renderBulkWeekdayButtons() {
+      const container = document.getElementById('bulk-weekdays-container');
+      if (!container) return;
+      container.innerHTML = BULK_WEEKDAYS_CONFIG.map(w => {
+        const active = bulkSelectedWeekdays.has(w.dayIdx);
+        return `
+          <button
+            type="button"
+            onclick="toggleBulkWeekday(${w.dayIdx})"
+            aria-pressed="${active ? 'true' : 'false'}"
+            class="h-8 px-3 rounded-full text-[11px] font-bold transition-all cursor-pointer border ${
+              active
+                ? 'bg-[#2C1A11] text-white border-[#2C1A11]'
+                : 'bg-[#FBF8F4] text-[#5E4131] border-[#DFCFC0] hover:border-[#2C1A11]'
+            }"
+          >
+            ${w.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleBulkWeekday(dayIdx) {
+      if (bulkSelectedWeekdays.has(dayIdx)) {
+        bulkSelectedWeekdays.delete(dayIdx);
+      } else {
+        bulkSelectedWeekdays.add(dayIdx);
+      }
+      renderBulkWeekdayButtons();
+      updateBulkSlotPreview();
+    }
+
+    function computeBulkSlotCandidates() {
+      const startDateStr = document.getElementById('bulk-start-date')?.value || '';
+      const endDateStr = document.getElementById('bulk-end-date')?.value || '';
+      const startTimeStr = document.getElementById('bulk-start-time')?.value || '';
+      const endTimeStr = document.getElementById('bulk-end-time')?.value || '';
+      const duration = parseInt(document.getElementById('bulk-slot-duration')?.value || '45', 10);
+      const buffer = parseInt(document.getElementById('bulk-slot-buffer')?.value || '0', 10);
+      const feeToman = Math.max(50000, parseInt(document.getElementById('bulk-slot-fee')?.value || '250000', 10) || 250000);
+
+      const startDt = parseIsoDateLocalNoon(startDateStr);
+      const endDt = parseIsoDateLocalNoon(endDateStr);
+      const startMin = timeStrToMinutes(startTimeStr);
+      const endMin = timeStrToMinutes(endTimeStr);
+
+      if (!startDt || !endDt) {
+        return { error: 'لطفاً تاریخ شروع و پایان بازه را به‌درستی انتخاب کنید.' };
+      }
+      if (endDt < startDt) {
+        return { error: 'تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.' };
+      }
+
+      const diffDays = Math.round((endDt - startDt) / 86400000) + 1;
+      if (diffDays > MAX_BULK_RANGE_DAYS) {
+        return { error: `بازه زمانی هر عملیات دسته‌ای نباید بیش از ${toFaDigits(MAX_BULK_RANGE_DAYS)} روز باشد (حفظ کارایی پایگاه داده).` };
+      }
+      if (bulkSelectedWeekdays.size === 0) {
+        return { error: 'حداقل یک روز از هفته را فعال نگه دارید.' };
+      }
+      if (isNaN(startMin) || isNaN(endMin) || endMin - startMin < duration) {
+        return { error: `بازه ساعتی روزانه باید حداقل به اندازه مدت یک اسلات (${toFaDigits(duration)} دقیقه) باشد.` };
+      }
+
+      const dailyWindows = [];
+      let cursor = startMin;
+      while (cursor + duration <= endMin) {
+        dailyWindows.push({
+          startMin: cursor,
+          endMin: cursor + duration,
+          startTime: minutesToTimeStr(cursor),
+          endTime: minutesToTimeStr(cursor + duration)
+        });
+        cursor += duration + buffer;
+      }
+
+      const activeDates = [];
+      const iter = new Date(startDt.getTime());
+      while (iter <= endDt) {
+        if (bulkSelectedWeekdays.has(iter.getDay())) {
+          activeDates.push(formatIsoDate(iter));
+        }
+        iter.setDate(iter.getDate() + 1);
+      }
+
+      if (activeDates.length === 0) {
+        return { error: 'هیچ روزی در بازه انتخابی با روزهای فعال هفته منطبق نیست.' };
+      }
+
+      const totalCandidates = activeDates.length * dailyWindows.length;
+      if (totalCandidates > MAX_BULK_BATCH_SLOTS) {
+        return {
+          error: `تعداد کل اسلات‌های درخواستی (${toFaDigits(totalCandidates)}) از سقف مجاز هر دسته (${toFaDigits(MAX_BULK_BATCH_SLOTS)} اسلات) بیشتر است. بازه تاریخ را کوچک‌تر یا مدت اسلات را بیشتر کنید.`
+        };
+      }
+
+      const toInsert = [];
+      let skippedOverlaps = 0;
+      const ruleId = `RULE-${Date.now().toString(36).toUpperCase()}`;
+
+      activeDates.forEach(dateIso => {
+        dailyWindows.forEach((win, idx) => {
+          if (slotOverlapsExisting(dateIso, win.startMin, win.endMin)) {
+            skippedOverlaps += 1;
+          } else {
+            toInsert.push({
+              id: `SLT-${dateIso.replace(/-/g, '')}-${win.startTime.replace(':', '')}-${idx}`,
+              ruleId,
+              dateIso,
+              startTime: win.startTime,
+              endTime: win.endTime,
+              durationMinutes: duration,
+              feeToman,
+              status: 'AVAILABLE',
+              createdAt: new Date().toISOString()
+            });
+          }
+        });
+      });
+
+      return {
+        error: null,
+        activeDaysCount: activeDates.length,
+        slotsPerDay: dailyWindows.length,
+        totalCandidates,
+        skippedOverlaps,
+        toInsert,
+        dailyWindows,
+        duration,
+        buffer,
+        feeToman
+      };
+    }
+
+    function updateBulkSlotPreview() {
+      loadMentorSlotsFromStorage();
+      const previewEl = document.getElementById('bulk-preview-box');
+      const errorEl = document.getElementById('bulk-form-error');
+      const btn = document.getElementById('bulk-generate-btn');
+      if (!previewEl) return;
+
+      const calc = computeBulkSlotCandidates();
+      if (calc.error) {
+        if (errorEl) {
+          errorEl.textContent = calc.error;
+          errorEl.classList.remove('hidden');
+        }
+        if (btn) btn.disabled = true;
+        previewEl.innerHTML = `<span class="text-[11px] font-semibold text-[#5E4131]">پس از اصلاح مقادیر بالا، پیش‌نمایش تعداد اسلات‌ها محاسبه می‌شود.</span>`;
+        return;
+      }
+
+      if (errorEl) errorEl.classList.add('hidden');
+      if (btn) btn.disabled = false;
+
+      const firstWin = calc.dailyWindows[0];
+      const lastWin = calc.dailyWindows[calc.dailyWindows.length - 1];
+      const overlapNote = calc.skippedOverlaps > 0
+        ? `<span class="inline-block px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10.5px] font-bold">${toFaDigits(calc.skippedOverlaps)} تداخل تکراری رد می‌شود (${toFaDigits(calc.toInsert.length)} اسلات جدید)</span>`
+        : `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold">بدون تداخل • همه اسلات‌ها آماده ثبت هستند</span>`;
+
+      previewEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-[#2C1A11]">پیش‌نمایش تولید خودکار:</span>
+          <span class="farsi-nums text-xs font-black text-[#2C1A11] bg-white px-2.5 py-1 rounded-full border border-[#DFCFC0]">
+            ${toFaDigits(calc.activeDaysCount)} روز × ${toFaDigits(calc.slotsPerDay)} اسلات = ${toFaDigits(calc.totalCandidates)} اسلات
+          </span>
+        </div>
+        <div class="text-[11px] text-[#5E4131] farsi-nums leading-relaxed">
+          بازه ساعتی هر روز: از <strong class="text-[#2C1A11]">${toFaDigits(firstWin.startTime)} تا ${toFaDigits(firstWin.endTime)}</strong> تا <strong class="text-[#2C1A11]">${toFaDigits(lastWin.startTime)} تا ${toFaDigits(lastWin.endTime)}</strong> (مدت ${toFaDigits(calc.duration)} دقیقه)
+        </div>
+        <div>${overlapNote}</div>
+      `;
+    }
+
+    function handleBulkGenerateSlots(event) {
+      if (event) event.preventDefault();
+      loadMentorSlotsFromStorage();
+      const feedbackEl = document.getElementById('bulk-save-feedback');
+      const calc = computeBulkSlotCandidates();
+
+      if (calc.error) {
+        updateBulkSlotPreview();
+        return;
+      }
+
+      if (calc.toInsert.length === 0) {
+        if (feedbackEl) {
+          feedbackEl.className = 'rounded-[12px] p-3 text-xs font-bold border bg-amber-50 border-amber-200 text-amber-900';
+          feedbackEl.textContent = `تمام ${toFaDigits(calc.totalCandidates)} اسلات این بازه از پیش در تقویم وجود دارند و اسلات تکراری ثبت نشد.`;
+          feedbackEl.classList.remove('hidden');
+        }
+        showDashboardToast('تمامی اسلات‌های این بازه از قبل ثبت شده‌اند.');
+        return;
+      }
+
+      mentorSavedSlots.push(...calc.toInsert);
+      mentorSavedSlots.sort((a, b) => (a.dateIso + a.startTime).localeCompare(b.dateIso + b.startTime));
+      saveMentorSlotsToStorage();
+      renderMentorSavedSlots();
+      updateBulkSlotPreview();
+
+      const msg = `${toFaDigits(calc.toInsert.length)} اسلات جدید با موفقیت ذخیره شد` +
+        (calc.skippedOverlaps > 0 ? ` (${toFaDigits(calc.skippedOverlaps)} مورد هم‌پوشان نادیده گرفته شد)` : '') +
+        '.';
+
+      if (feedbackEl) {
+        feedbackEl.className = 'rounded-[12px] p-3 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
+        feedbackEl.textContent = msg;
+        feedbackEl.classList.remove('hidden');
+      }
+      showDashboardToast(msg);
+    }
+
+    function deleteMentorSlot(slotId) {
+      loadMentorSlotsFromStorage();
+      mentorSavedSlots = mentorSavedSlots.filter(s => s.id !== slotId);
+      saveMentorSlotsToStorage();
+      renderMentorSavedSlots();
+      updateBulkSlotPreview();
+      showDashboardToast('اسلات انتخاب‌شده از تقویم حذف گردید.');
+    }
+
+    function deleteSlotsForDate(dateIso) {
+      loadMentorSlotsFromStorage();
+      const before = mentorSavedSlots.length;
+      mentorSavedSlots = mentorSavedSlots.filter(s => s.dateIso !== dateIso);
+      const removed = before - mentorSavedSlots.length;
+      saveMentorSlotsToStorage();
+      renderMentorSavedSlots();
+      updateBulkSlotPreview();
+      showDashboardToast(`${toFaDigits(removed)} اسلات مربوط به روز انتخابی حذف شد.`);
+    }
+
+    function clearAllAvailableSlots() {
+      loadMentorSlotsFromStorage();
+      const removed = mentorSavedSlots.length;
+      if (removed === 0) {
+        showDashboardToast('اسلاتی برای پاک‌سازی وجود ندارد.');
+        return;
+      }
+      mentorSavedSlots = [];
+      saveMentorSlotsToStorage();
+      renderMentorSavedSlots();
+      updateBulkSlotPreview();
+      const feedbackEl = document.getElementById('bulk-save-feedback');
+      if (feedbackEl) feedbackEl.classList.add('hidden');
+      showDashboardToast(`تمام ${toFaDigits(removed)} اسلات آزاد از تقویم پاک‌سازی شد.`);
+    }
+
+    function renderMentorSavedSlots() {
+      loadMentorSlotsFromStorage();
+      const container = document.getElementById('mentor-saved-slots-container');
+      const totalPill = document.getElementById('mentor-slots-total-pill');
+      const dateFilterEl = document.getElementById('mentor-slots-date-filter');
+      if (!container) return;
+
+      if (totalPill) {
+        totalPill.textContent = `${toFaDigits(mentorSavedSlots.length)} اسلات`;
+      }
+
+      const uniqueDates = [...new Set(mentorSavedSlots.map(s => s.dateIso))].sort();
+      const prevFilter = dateFilterEl ? dateFilterEl.value : 'ALL';
+      if (dateFilterEl) {
+        dateFilterEl.innerHTML = `<option value="ALL">همه روزهای دارای اسلات (${toFaDigits(uniqueDates.length)} روز)</option>` +
+          uniqueDates.map(d => `<option value="${dashEscapeHtml(d)}">${dashEscapeHtml(formatJalaliDate(d))}</option>`).join('');
+        dateFilterEl.value = uniqueDates.includes(prevFilter) ? prevFilter : 'ALL';
+      }
+
+      const activeFilter = dateFilterEl ? dateFilterEl.value : 'ALL';
+      const filteredSlots = mentorSavedSlots.filter(s => activeFilter === 'ALL' || s.dateIso === activeFilter);
+
+      if (filteredSlots.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#FBF8F4] border border-dashed border-[#DFCFC0] rounded-[18px] p-6 text-center space-y-1.5">
+            <p class="text-xs font-bold text-[#2C1A11]">هیچ اسلات آزادی در تقویم ذخیره نشده است.</p>
+            <p class="text-[11px] text-[#5E4131]">از فرم «تنظیم بازه زمانی» در همین بخش بازه تاریخ و ساعت روزانه خود را تولید و ذخیره کنید.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = {};
+      filteredSlots.forEach(s => {
+        if (!grouped[s.dateIso]) grouped[s.dateIso] = [];
+        grouped[s.dateIso].push(s);
+      });
+
+      container.innerHTML = Object.keys(grouped).sort().map(dateIso => {
+        const daySlots = grouped[dateIso];
+        return `
+          <div class="bg-[#FBF8F4] border border-[#DFCFC0] rounded-[18px] p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFCFC0]/70 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-xs text-[#2C1A11]">${dashEscapeHtml(formatJalaliDate(dateIso))}</span>
+                <span dir="ltr" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#DFCFC0] text-[#5E4131]">${dashEscapeHtml(dateIso)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="farsi-nums text-[10.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${toFaDigits(daySlots.length)} اسلات</span>
+                <button
+                  type="button"
+                  onclick="deleteSlotsForDate('${dashEscapeHtml(dateIso)}')"
+                  class="text-[10.5px] font-bold text-rose-700 hover:text-rose-900 cursor-pointer"
+                >
+                  حذف روز
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${daySlots.map(slot => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] bg-white border border-[#DFCFC0] text-[11px] font-semibold text-[#2C1A11] farsi-nums">
+                  <span>${toFaDigits(slot.startTime)} تا ${toFaDigits(slot.endTime)}</span>
+                  <span class="text-[#5E4131] text-[10px]">• ${toFaDigits(slot.durationMinutes)}د</span>
+                  <button
+                    type="button"
+                    onclick="deleteMentorSlot('${dashEscapeHtml(slot.id)}')"
+                    aria-label="حذف اسلات ${dashEscapeHtml(slot.startTime)}"
+                    class="w-4 h-4 rounded-full hover:bg-rose-100 text-[#5E4131] hover:text-rose-700 inline-flex items-center justify-center font-bold cursor-pointer"
+                  >×</button>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initMentorAvailabilitySection() {
+      loadMentorSlotsFromStorage();
+      renderBulkWeekdayButtons();
+      updateBulkSlotPreview();
+      renderMentorSavedSlots();
+    }
+
+    function updateSingleSlotFeeShare() {
+      const feeInput = document.getElementById('new-slot-fee');
+      const note = document.getElementById('new-slot-fee-share-note');
+      const fee = Math.max(0, parseInt(feeInput?.value || '250000', 10) || 0);
+      const mentorShare = Math.round(fee * 0.9);
+      const platformFee = fee - mentorShare;
+      if (note) {
+        note.textContent = `سهم شما ۹۰٪ (${mentorShare.toLocaleString('fa-IR')} تومان) + ۱۰٪ کارمزد پلتفرم پیرو (${platformFee.toLocaleString('fa-IR')} تومان)`;
+      }
+    }
+
     // Mentor Slot Modal
     function openMentorSlotModal() {
+      const errBox = document.getElementById('new-slot-modal-error');
+      if (errBox) errBox.classList.add('hidden');
+      updateSingleSlotFeeShare();
       const modal = document.getElementById('mentor-slot-modal-backdrop');
       if (modal) modal.classList.remove('hidden');
     }
@@ -2013,10 +3422,50 @@
 
     function handleSaveSlot(e) {
       e.preventDefault();
-      const date = document.getElementById('new-slot-date')?.value || 'شنبه ۲۴ آبان ۱۴۰۵';
-      const time = document.getElementById('new-slot-time')?.value || '۱۹:۳۰';
+      loadMentorSlotsFromStorage();
+      const dateIso = document.getElementById('new-slot-date')?.value || '2026-11-11';
+      const startTime = document.getElementById('new-slot-time')?.value || '19:30';
+      const duration = parseInt(document.getElementById('new-slot-duration')?.value || '45', 10);
+      const feeToman = Math.max(50000, parseInt(document.getElementById('new-slot-fee')?.value || '250000', 10) || 250000);
+      const errBox = document.getElementById('new-slot-modal-error');
+
+      const startMin = timeStrToMinutes(startTime);
+      const endMin = startMin + duration;
+      if (!parseIsoDateLocalNoon(dateIso) || isNaN(startMin) || endMin > 24 * 60) {
+        if (errBox) {
+          errBox.textContent = 'تاریخ یا ساعت شروع واردشده معتبر نیست.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (slotOverlapsExisting(dateIso, startMin, endMin)) {
+        if (errBox) {
+          errBox.textContent = 'این بازه زمانی با یکی از اسلات‌های ذخیره‌شده همین روز تداخل دارد.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const newSlot = {
+        id: `SLT-${dateIso.replace(/-/g, '')}-${startTime.replace(':', '')}-${Date.now().toString(36).slice(-4)}`,
+        ruleId: null,
+        dateIso,
+        startTime,
+        endTime: minutesToTimeStr(endMin),
+        durationMinutes: duration,
+        feeToman,
+        status: 'AVAILABLE',
+        createdAt: new Date().toISOString()
+      };
+
+      mentorSavedSlots.push(newSlot);
+      mentorSavedSlots.sort((a, b) => (a.dateIso + a.startTime).localeCompare(b.dateIso + b.startTime));
+      saveMentorSlotsToStorage();
+      renderMentorSavedSlots();
+      updateBulkSlotPreview();
       closeMentorSlotModal();
-      alert(`اسلات زمانی جدید (${date} ساعت ${time}) با موفقیت به تقویم مشاوره شما اضافه شد و در صفحه عمومی منتور به نمایش درآمد.`);
+      showDashboardToast(`اسلات ${formatJalaliDate(dateIso)} (${toFaDigits(startTime)} تا ${toFaDigits(newSlot.endTime)}) ثبت شد.`);
     }
 
     // Review Modal & Rating Form

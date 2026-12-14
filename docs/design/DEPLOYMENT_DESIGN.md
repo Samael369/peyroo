@@ -94,6 +94,7 @@ In compliance with the **Hosting & Financial Transparency** requirements of the 
 |---|---|---|:---:|
 | **Web Server (Render / Railway / Fly.io)** | 512 MiB RAM, 0.1–0.5 vCPU, ~500 active hours/month. | Single web process consumes ~120 MiB RAM under load; subject to idle spin-down. | **$0.00 / month (Estimated)** |
 | **Relational DB (Neon / Supabase)** | 0.5 GiB storage, 10–20 pooled connections, compute auto-pause. | Peyroo schema and 1,000 test bookings require $< 25$ MiB storage. Max 5 connections in pool. | **$0.00 / month (Estimated)** |
+| **Ephemeral Cache (Upstash Redis)** | 256 MiB storage, 500K commands/month free tier, TLS (`rediss://`). | Stores short-lived 15-min slot hold keys (`NX EX 900`) and revoked JWT `jti` keys ($< 1$ MiB). | **$0.00 / month (Estimated)** |
 | **SSL / HTTPS Certificates** | Automated Let's Encrypt certificates managed by PaaS. | Wildcard or subdomain certificate at platform domain (`*.onrender.com` or custom domain). | **$0.00 / month** |
 | **Outbound Bandwidth** | ~100 GiB / month. | Estimated demo consumption $< 5$ GiB / month. | **$0.00 / month** |
 | **Total Estimated Operating Cost** | — | — | **$0.00 / month (Academic Estimate)** |

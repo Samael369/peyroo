@@ -33,9 +33,9 @@ This repository strictly follows a formal 9-stage academic software engineering 
 | **Stage 04** | **Requirements Engineering (SRS)** | `[APPROVED]` | 29 FRs, 17 NFRs, 10 Use Cases, Acceptance Criteria: [`docs/requirements/`](./docs/requirements/) |
 | **Stage 05** | **System Analysis & UML Modeling** | `[APPROVED]` | Domain Model, Use Cases, Class Diagram, 12 Sequence & 7 Activity Diagrams: [`docs/analysis/uml/`](./docs/analysis/uml/) |
 | **Stage 06** | **System Design & Architecture** | `[APPROVED]` | Architecture, 6 ADRs, Components, PostgreSQL ERD, REST API, Security: [`docs/design/`](./docs/design/) |
-| **Stage 07** | **UI/UX Design & Wireframing** | `[IN PROGRESS]` | Design system tokens; Figma interactive prototype under development |
-| **Stage 08** | **Implementation & Unit Testing** | *Pending* | Modular codebase, automated integration tests, and presentation demo build |
-| **Stage 09** | **Verification, Deployment & Defense** | *Pending* | Public HTTPS deployment, automated test evidence, and engineering defense |
+| **Stage 07** | **UI/UX Design & Wireframing** | `[APPROVED]` | Design system tokens & interactive Persian RTL HTML prototypes: [`docs/design/ui/`](./docs/design/ui/) |
+| **Stage 08** | **Implementation & Unit Testing** | `[IN PROGRESS - P2]` | Modular backend (`backend/`), React + Vite UI (`frontend/`), Vitest/Supertest suite: [`PRESENTATION_2_SUBMISSION.md`](./docs/assignment/PRESENTATION_2_SUBMISSION.md) |
+| **Stage 09** | **Verification, Deployment & Defense** | *Pending (P3)* | Reviews, Admin governance, Dockerfile, public HTTPS deployment & defense |
 
 ---
 
@@ -209,7 +209,43 @@ The technology stack is selected based on academic feasibility, type safety, low
 
 ---
 
-## 8. Development & Contribution Standards
+## 8. Local Setup, Run & Testing (Presentation 2)
+
+### Prerequisites
+- **Node.js 20+ LTS** (verified with Node v22.15.0)
+- **PostgreSQL 15+** running locally (with `btree_gist` extension support)
+- **Redis** optional locally (leave `REDIS_URL=` empty in `backend/.env` to use `ioredis-mock`, or set `REDIS_URL` to a live Redis/Upstash instance)
+
+### 1. Backend Setup, Migration & Seed
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
+# Edit backend/.env and set DATABASE_URL with your local PostgreSQL credentials
+npm run migrate
+npm run seed
+npm run dev
+```
+The backend listens on `http://localhost:4000` (health check: `GET /api/health`).
+
+### 2. Frontend Setup & Run
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+The React + Vite Persian RTL app listens on `http://localhost:5173` and proxies `/api/*` to `http://localhost:4000` so `HttpOnly` session cookies work on a single origin.
+
+### 3. Automated Tests
+```powershell
+cd backend
+npm test
+```
+Runs Vitest domain unit tests and Supertest integration tests against an isolated `peyroo_test` schema.
+
+---
+
+## 9. Development & Contribution Standards
 
 All development strictly follows the repository instructions in [`AGENTS.md`](./AGENTS.md):
 - **Branching Strategy:** Main branch remains stable. Features and stages evolve via dedicated staged development branches.

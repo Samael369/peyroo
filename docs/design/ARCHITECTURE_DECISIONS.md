@@ -21,6 +21,7 @@ This document formalizes the key architectural decisions made for the **Peyroo M
 | **ADR-004** | Time-Based Background Processing: Embedded In-Process Task Scheduler | Accepted | Nov 2026 |
 | **ADR-005** | Authentication & Session Management: JWT Transmitted via Secure HTTP-Only Cookies | Accepted | Nov 2026 |
 | **ADR-006** | Financial Gateway Strategy: External Mock Banking Gateway Simulator with Webhook Callbacks | Accepted | Nov 2026 |
+| **ADR-007** | Ephemeral Coordination & Token Revocation: Redis (`SET NX EX`) with Local Mock Fallback | Accepted | Dec 2026 |
 
 ---
 
@@ -152,3 +153,25 @@ Implement a dedicated **Mock Payment Gateway Simulator** operating as an externa
   - Satisfies the course requirement for business viability and revenue tracking.
 - **Negative / Mitigations:**
   - Must secure the webhook endpoint against spoofing. *Mitigation:* Gateway signs callback payloads using a shared HMAC secret key, verified by the backend API.
+
+---
+
+## ADR-007: Ephemeral Coordination & Token Revocation — Redis (`SET NX EX`)
+
+### Context
+Two runtime mechanisms benefit from low-latency TTL-backed ephemeral state alongside PostgreSQL ACID persistence:
+1. **15-Minute Slot Reservation Holds:** Fast-fail contention guard (`SET slot:hold:<slotId> <bookingId> NX EX 900`) before acquiring PostgreSQL row locks, plus real-time TTL countdown visibility in checkout.
+2. **Immediate JWT Logout Revocation:** Stateless JWTs remain cryptographically valid until their 24-hour expiration unless a revocation list tracks logged-out token identifiers (`jti`).
+
+### Decision
+Introduce **Redis** via `ioredis` for:
+- Ephemeral 15-minute slot holds (`slot:hold:<slotId>`, 900-second TTL) paired with PostgreSQL `SELECT ... FOR UPDATE` and `uq_active_booking_per_slot` as the durable source of truth.
+- JWT `jti` revocation blacklist (`auth:revoked:<jti>`) bound to the remaining token TTL upon `POST /api/auth/logout`.
+- For local Presentation 2 development without Docker/Redis installed, `REDIS_URL` may remain unset to use an in-process `ioredis-mock` client; Presentation 3 cloud deployment connects `REDIS_URL` to managed Upstash Redis over TLS.
+
+### Consequences
+- **Positive:**
+  - Instant `POST /api/auth/logout` token invalidation without maintaining a growing relational session table.
+  - Fast-fail `409` contention rejection before opening PostgreSQL transactions, plus automatic TTL expiration.
+- **Negative / Mitigations:**
+  - In-process `ioredis-mock` resets on server restart during local P2 demos. *Mitigation:* PostgreSQL (`bookings.expires_at` and `availability_slots.status`) remains the durable source of truth, with on-demand expiration reconciliation ensuring zero consistency loss.
