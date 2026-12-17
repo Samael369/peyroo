@@ -3,7 +3,7 @@
 > **Academic Course:** Software Analysis and Design (SSAD) | Fall 1405  
 > **Project Working Title:** Peyroo (پیرو)  
 > **Architectural Pattern:** Modular Monolith with Layered Clean Architecture  
-> **Status:** Stage 06 (System Design) Approved & Baselined | Preparing for Stage 07 (UI/UX Design)
+> **Status:** Stage 08 (Implementation & Testing — Presentation 2 Ready) | Preparing for Stage 09 (Deployment & Defense)
 
 ---
 
@@ -34,7 +34,7 @@ This repository strictly follows a formal 9-stage academic software engineering 
 | **Stage 05** | **System Analysis & UML Modeling** | `[APPROVED]` | Domain Model, Use Cases, Class Diagram, 12 Sequence & 7 Activity Diagrams: [`docs/analysis/uml/`](./docs/analysis/uml/) |
 | **Stage 06** | **System Design & Architecture** | `[APPROVED]` | Architecture, 6 ADRs, Components, PostgreSQL ERD, REST API, Security: [`docs/design/`](./docs/design/) |
 | **Stage 07** | **UI/UX Design & Wireframing** | `[APPROVED]` | Design system tokens & interactive Persian RTL HTML prototypes: [`docs/design/ui/`](./docs/design/ui/) |
-| **Stage 08** | **Implementation & Unit Testing** | `[IN PROGRESS - P2]` | Modular backend (`backend/`), React + Vite UI (`frontend/`), Vitest/Supertest suite: [`PRESENTATION_2_SUBMISSION.md`](./docs/assignment/PRESENTATION_2_SUBMISSION.md) |
+| **Stage 08** | **Implementation & Unit Testing** | `[READY FOR P2]` | Modular backend (`backend/`), React + Vite UI (`frontend/`), Vitest/Supertest suite: [`PRESENTATION_2_SUBMISSION.md`](./docs/assignment/PRESENTATION_2_SUBMISSION.md) |
 | **Stage 09** | **Verification, Deployment & Defense** | *Pending (P3)* | Reviews, Admin governance, Dockerfile, public HTTPS deployment & defense |
 
 ---

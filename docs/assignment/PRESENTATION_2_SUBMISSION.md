@@ -8,6 +8,17 @@
 
 ---
 
+## 0. Official Submission Metadata
+
+| Submission Item | Value |
+|---|---|
+| **Repository Link** | [https://github.com/Samael369/peyroo](https://github.com/Samael369/peyroo) |
+| **Target Git Reference** | Tag `v0.2.0-p2` *(create after committing final P2 changes)* |
+| **Live Deployment URL** | *Local demo for P2 (`http://localhost:5173` / `http://localhost:4000`); public HTTPS deployment scheduled for P3* |
+| **Test Evidence** | `npm test` (Vitest): **6 test files passed, 24 tests passed** (`0` failed, `0` skipped) |
+
+---
+
 ## 1. Presentation 2 Scope & Rubric Alignment (25 Points)
 
 | Grading Criterion | Weight | Implemented Evidence in Repository |
@@ -25,6 +36,12 @@
 - **Module 4 (`slot`):** `POST /api/slots` (protected by PostgreSQL `btree_gist` exclusion constraint `no_overlapping_slots_per_mentor`), `GET /api/slots/my-slots`, `DELETE /api/slots/:slotId`.
 - **Module 5 (`booking`):** `POST /api/bookings` (Redis `SET NX EX 900` hold + PostgreSQL `SELECT ... FOR UPDATE` + `uq_active_booking_per_slot` + 10% commission + agenda), `GET /api/bookings/my-sessions`, `GET /api/bookings/:bookingId`, `POST /api/bookings/:bookingId/cancel` (24-hour refund policy + linked `CANCELLATION_REFUND` ledger row).
 - **Module 6 (`payment`):** `POST /api/payments/callback` (raw-body `crypto.timingSafeEqual` HMAC-SHA256 verification, `idempotencyKey` replay safety, Policy Option A late-payment refund), plus `/api/mock-gateway/checkout/:bookingId` and `/api/mock-gateway/simulate`.
+- **Additional Implemented Modules (Ahead of P2 Baseline):**
+  - `wallet` (`/api/wallet`, `/api/admin` wallet ledger & withdrawals)
+  - `mentorApplication` (`/api/mentor-applications`, `/api/admin` vetting approval)
+  - `notification` (`/api/notifications`)
+  - `review` (`/api/reviews`, `/api/mentors/:mentorId/reviews`, `/api/admin` moderation)
+  - `admin` (`/api/admin` user suspension, role management, analytics & audit logs)
 
 ---
 
@@ -46,6 +63,14 @@
   - `auth.test.ts`: Registration, duplicate email `409`, `HttpOnly; SameSite=Lax` cookie, Redis logout revocation (`401 TOKEN_REVOKED`), real-time `SUSPENDED` enforcement (`403`), missing CSRF header (`403`), and unauthorized `MENTOR` mode switch (`403`).
   - `mentorAndSlots.test.ts`: Capability guard (`403`), GiST slot overlap (`409 SLOT_COLLISION`), public `meetingUrl` masking, and cross-mentor BOLA delete rejection (`403 OWNERSHIP_VIOLATION`).
   - `bookingAndPayment.test.ts`: Self-booking (`403`), <2h notice (`422`), parallel `Promise.all` double-booking race (`201` + `409`), third-party booking read rejection (`403`), invalid HMAC (`401`), valid HMAC (`200` + revealed `meetingUrl`), webhook idempotency (`200`), Policy Option A late-payment refund (`400` + `COMPLETED` + `CANCELLATION_REFUND`), and $\ge 24$h refund cancellation.
+  - `mentorApplication.test.ts`: Mentor application submission, admin vetting approval workflow, and admin privilege grant/revoke with self-demotion protection.
+  - `walletAccountAdminSecurity.test.ts`: Wallet ledger tracking & withdrawal approval/rejection, profile/password/verification flows, admin user suspension, review moderation, analytics, audit logs, and rate limiting.
+
+### Verified Test Run Output (`npm test`)
+```text
+Test Files  6 passed (6)
+     Tests  24 passed (24)
+```
 
 ---
 
@@ -56,9 +81,8 @@
 
 ---
 
-## 6. Roadmap to Presentation 3 (Final MVP & Defense — 55 Points)
+## 6. Declared Unfinished Work & Roadmap to Presentation 3 (Final MVP & Defense — 55 Points)
 
-1. **Module 7 (`reviews`):** `POST /api/reviews` for `COMPLETED` bookings + transactional recalculation of mentor `average_rating` and `total_reviews_count`.
-2. **Module 8 (`admin`):** `PATCH /api/admin/users/:userId/status`, `GET /api/admin/financial-ledger`, `GET /api/admin/bookings` + Admin Dashboard UI.
-3. **Background Scheduler (ADR-004):** 60-second `pg_try_advisory_xact_lock` interval runner for automatic `COMPLETED` transitions.
-4. **Cloud HTTPS Deployment:** Production `Dockerfile` + single-origin static build deployed to Render + Neon PostgreSQL + Upstash Redis over TLS.
+1. **Public HTTPS Deployment (8 pts):** Production `Dockerfile`, enabling Mock Payment Gateway via explicit env flag in production, and deploying to Render + Neon PostgreSQL + Upstash Redis over TLS.
+2. **Documentation Sync (8 pts):** Update `DATABASE_DESIGN.md` (migrations `002`–`005`) and `API_DESIGN.md` / `openapi.yaml` to match all newly added modules (`wallet`, `mentorApplication`, `notification`, `review`, `admin`), plus `PRESENTATION_3_SUBMISSION.md`.
+3. **Final E2E Verification & Defense Prep:** Full end-to-end verification on the live HTTPS URL and individual defense walkthroughs.
