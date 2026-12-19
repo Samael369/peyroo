@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch, getMonogram, toPersianDigits } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { acquireScrollLock, isScrollLocked } from './ModalPortal';
 import { NotificationItem, NotificationsModal } from './NotificationsModal';
 
 function NotificationBellButton({
@@ -40,12 +41,14 @@ export function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [markingAllNotifications, setMarkingAllNotifications] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef(0);
 
   const fetchNotifications = useCallback(async () => {
     if (!user) return;
@@ -126,6 +129,67 @@ export function Navbar() {
     return () => document.removeEventListener('click', handleDocClick);
   }, []);
 
+  // Lock background scroll while mobile nav drawer is open and close on Escape / desktop resize
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    setNavHidden(false);
+    const releaseLock = acquireScrollLock();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      releaseLock();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  // Reset navbar visibility and mobile menu on route navigation
+  useEffect(() => {
+    setNavHidden(false);
+    setMobileMenuOpen(false);
+    lastScrollYRef.current = window.scrollY || 0;
+  }, [location.pathname]);
+
+  // Hide navbar on scroll down, reveal smoothly from top on scroll up
+  useEffect(() => {
+    const SCROLL_THRESHOLD = 10;
+    lastScrollYRef.current = window.scrollY || 0;
+
+    const handleScroll = () => {
+      if (mobileMenuOpen || dropdownOpen || notificationsOpen || isScrollLocked()) {
+        setNavHidden(false);
+        return;
+      }
+
+      const currentScrollY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      if (currentScrollY <= 25) {
+        setNavHidden(false);
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - lastScrollYRef.current;
+      if (delta > SCROLL_THRESHOLD && currentScrollY > 64) {
+        setNavHidden(true);
+        lastScrollYRef.current = currentScrollY;
+      } else if (delta < -SCROLL_THRESHOLD) {
+        setNavHidden(false);
+        lastScrollYRef.current = currentScrollY;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [mobileMenuOpen, dropdownOpen, notificationsOpen]);
+
   const handleLogout = () => {
     setDropdownOpen(false);
     setMobileMenuOpen(false);
@@ -160,7 +224,11 @@ export function Navbar() {
         <div className="absolute right-[-60px] top-[40px] w-[500px] h-[500px] bg-white/70 rounded-full blur-[120px]" />
       </div>
 
-      <header className="fixed top-0 inset-x-0 z-50 pt-3 px-4 md:pt-0 md:px-0 transition-transform duration-300 ease-in-out pointer-events-none">
+      <header
+        className={`fixed top-0 inset-x-0 z-50 pt-3 px-4 md:pt-0 md:px-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none ${
+          navHidden && !mobileMenuOpen ? '-translate-y-full opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <div className="mx-auto w-full max-w-md md:max-w-none relative pointer-events-auto">
           <nav
             className={`navbar-liquid-surface navbar-mobile-island navbar-desktop-full mx-auto h-[60px] md:h-[68px] w-full transition-all flex items-center justify-between ${
@@ -522,7 +590,7 @@ export function Navbar() {
 
       {mobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 z-40 bg-[#2C1A11]/35 backdrop-blur-xs"
+          className="md:hidden fixed inset-0 z-40 bg-[#2C1A11]/35 backdrop-blur-xs touch-none animate-backdrop-enter"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
