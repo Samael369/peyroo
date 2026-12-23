@@ -85,7 +85,7 @@ Every failure returns an explicit HTTP status code ($4xx$, $5xx$) and a structur
     "password": "SecurePassword123!"
   }
   ```
-- **Success Response (200 OK):** User details returned; `Set-Cookie: peyroo_session=...; HttpOnly; Secure; SameSite=Lax`.
+- **Success Response (200 OK):** User details returned; `Set-Cookie: peyroo_jwt=...; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`.
 - **Error Responses:** 401 (Invalid credentials), 403 (Account suspended).
 
 #### `POST /api/auth/logout`
@@ -317,9 +317,59 @@ Every failure returns an explicit HTTP status code ($4xx$, $5xx$) and a structur
 - **Request Body:** `{"status": "SUSPENDED"}`.
 
 #### `GET /api/admin/financial-ledger`
-- **Purpose:** Retrieve itemized transactions, total volume, and collected 10% commission.
+- **Purpose:** Retrieve itemized transactions, total volume, and collected 5% commission.
 - **Auth Required:** Administrator.
 
 #### `GET /api/admin/bookings`
 - **Purpose:** Inspect global bookings and state changes in read-only mode.
 - **Auth Required:** Administrator.
+
+---
+
+### 2.9 Additional Implemented Modules (Post-Baseline MVP)
+
+> **Commission Policy Update:** The live implementation in `backend/src/modules/booking/domain/policies.ts` applies a **5% platform commission** (`Math.round(sessionRate * 0.05)`), with the remaining 95% allocated as `mentorFee`.
+
+#### Account Management & Auth Extensions (`/api/auth`, `/api/users`)
+- `POST /api/auth/forgot-password` — Request short-lived password reset token (Redis-backed, rate-limited).
+- `POST /api/auth/reset-password` — Reset password using valid token.
+- `POST /api/auth/verify-email` — Mark email as verified using valid token.
+- `PATCH /api/users/me/profile` — Update display name (`fullName`).
+- `POST /api/users/me/change-password` — Change password after verifying current password.
+- `POST /api/users/me/request-email-verification` — Issue verification token.
+- `POST /api/users/me/wallet/deposit` — Top up wallet balance (min 50,000, max 50,000,000, rate-limited).
+
+#### Mentor Applications (`/api/mentor-applications`, `/api/admin`)
+- `POST /api/mentor-applications` — Submit mentor vetting application.
+- `GET /api/mentor-applications/me` — Retrieve authenticated user's application status.
+- `GET /api/admin/mentor-applications` — List applications for admin review.
+- `POST /api/admin/mentor-applications/:id/approve` — Approve application and enable mentor capability.
+- `POST /api/admin/mentor-applications/:id/reject` — Reject application with admin notes.
+
+#### Wallet & Withdrawals (`/api/wallet`, `/api/admin`)
+- `GET /api/wallet/transactions` — List authenticated user's wallet ledger transactions.
+- `GET /api/wallet/withdrawals` — List mentor withdrawal requests (`requireMentor`).
+- `POST /api/wallet/withdrawals` — Submit withdrawal request (deducts balance atomically).
+- `GET /api/admin/withdrawals` — List withdrawal requests for admin review.
+- `POST /api/admin/withdrawals/:id/approve` — Approve withdrawal request.
+- `POST /api/admin/withdrawals/:id/reject` — Reject request and refund amount atomically (`WITHDRAWAL_REFUND`).
+
+#### Notifications (`/api/notifications`)
+- `GET /api/notifications` — List user's notifications and unread count.
+- `POST /api/notifications/read-all` — Mark all notifications as read.
+- `POST /api/notifications/:id/read` — Mark single notification as read.
+
+#### Reviews & Admin Moderation (`/api/mentors`, `/api/admin`)
+- `GET /api/mentors/:mentorId/reviews` — Public list of verified reviews for a mentor.
+- `GET /api/admin/reviews` — Admin list of all reviews.
+- `DELETE /api/admin/reviews/:id` — Admin moderation delete (recalculates mentor rating).
+
+#### Extended Admin Governance (`/api/admin`)
+- `GET /api/admin/users` — Search/list users.
+- `PATCH /api/admin/users/:id/admin-role` — Grant/revoke admin role (blocks self-demotion and last-admin removal).
+- `PATCH /api/admin/users/:id/status` — Suspend/reactivate user (`ACTIVE` | `SUSPENDED`, audited).
+- `GET /api/admin/analytics` — Platform metrics (users, mentors, bookings, gross volume, 5% revenue, withdrawals, reviews).
+- `GET /api/admin/audit-logs` — Recent administrative audit trail entries.
+
+#### Mock Payment Gateway Flag
+- `/api/mock-gateway/*` is enabled by default in `development`/`test` and controlled explicitly in `production` via `ENABLE_MOCK_GATEWAY=true` for academic/demo deployments without a live PSP.

@@ -14,6 +14,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   WEBHOOK_SIGNING_SECRET: z.string().min(16, 'WEBHOOK_SIGNING_SECRET must be at least 16 characters'),
   ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
+  ENABLE_MOCK_GATEWAY: z.enum(['true', 'false']).optional(),
+  FRONTEND_DIST_DIR: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -22,8 +24,16 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+const enableMockGateway =
+  parsed.data.ENABLE_MOCK_GATEWAY === 'true'
+    ? true
+    : parsed.data.ENABLE_MOCK_GATEWAY === 'false'
+      ? false
+      : parsed.data.NODE_ENV !== 'production';
+
 export const env = {
   ...parsed.data,
+  enableMockGateway,
   allowedOriginsList: parsed.data.ALLOWED_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

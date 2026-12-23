@@ -45,11 +45,14 @@ export const authRouter = Router();
 export const usersRouter = Router();
 export const adminUsersRouter = Router();
 
+const COOKIE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: 'lax' as const,
   secure: env.NODE_ENV === 'production',
   path: '/',
+  maxAge: COOKIE_MAX_AGE_MS,
 };
 
 const loginLimiter = createRateLimiter({
@@ -89,7 +92,7 @@ authRouter.post('/register', registerLimiter, validate({ body: registerSchema })
 authRouter.post('/login', loginLimiter, validate({ body: loginSchema }), async (req, res, next) => {
   try {
     const { token, user } = await loginUser(req.body);
-    res.cookie('peyroo_session', token, COOKIE_OPTIONS);
+    res.cookie('peyroo_jwt', token, COOKIE_OPTIONS);
     sendSuccess(res, { user }, 200);
   } catch (err) {
     next(err);
@@ -99,7 +102,7 @@ authRouter.post('/login', loginLimiter, validate({ body: loginSchema }), async (
 authRouter.post('/logout', authGuard, async (req, res, next) => {
   try {
     await logoutUser(req.user!);
-    res.clearCookie('peyroo_session', { path: '/' });
+    res.clearCookie('peyroo_jwt', { path: '/' });
     res.clearCookie('peyroo_mode', { path: '/' });
     res.status(200).json({ success: true, message: 'Logged out successfully' });
   } catch (err) {
@@ -209,6 +212,7 @@ usersRouter.patch('/me/active-mode', authGuard, validate({ body: activeModeSchem
       sameSite: 'lax',
       secure: env.NODE_ENV === 'production',
       path: '/',
+      maxAge: COOKIE_MAX_AGE_MS,
     });
     sendSuccess(res, data, 200);
   } catch (err) {

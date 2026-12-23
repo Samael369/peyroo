@@ -98,7 +98,12 @@ export async function loginUser(input: { email: string; password: string }) {
   const token = jwt.sign(
     { sub: user.id, email: user.email, jti },
     env.JWT_SECRET,
-    { expiresIn: SESSION_TTL_SECONDS },
+    {
+      algorithm: 'HS256',
+      issuer: 'peyroo-api',
+      audience: 'peyroo-web',
+      expiresIn: SESSION_TTL_SECONDS,
+    },
   );
 
   return {

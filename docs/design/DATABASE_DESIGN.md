@@ -403,3 +403,31 @@ UPDATE availability_slots
 SET status = 'OPEN', updated_at = NOW()
 WHERE id IN (SELECT slot_id FROM expired_bookings);
 ```
+
+---
+
+## 5. Incremental Schema Migrations (`002`–`005`)
+
+The following migrations extend the baseline schema (`001_initial_schema.sql`) to support the full implemented MVP:
+
+### 5.1 `002_mentor_applications.sql` — Mentor Vetting Workflow
+Adds `mentor_applications` so applicants must be reviewed and approved by an admin before receiving mentor capability:
+- Key columns: `id` (UUID PK), `user_id` (UUID UNIQUE FK $\to$ `user_accounts`), `tracking_code` (UNIQUE), `status` (`PENDING` | `APPROVED` | `REJECTED`), profile/experience/topic fields, `default_duration_minutes`, `base_session_rate`, `currency`, `default_meeting_url` (HTTPS CHECK), `admin_notes`, `reviewed_by`, `reviewed_at`.
+- Constraint: `LENGTH(biography) >= 20`, `base_session_rate >= 0`.
+- Index: `idx_mentor_applications_status_created (status, created_at DESC)`.
+
+### 5.2 `003_wallet_balance.sql` — Persistent User Wallet Balance
+Extends `user_accounts`:
+- Adds `wallet_balance INTEGER NOT NULL DEFAULT 0`.
+- Adds check constraint `chk_user_wallet_non_negative (wallet_balance >= 0)`.
+
+### 5.3 `004_notifications.sql` — In-App Notifications
+Adds `notifications` for bilateral booking, payment, review, and admin events:
+- Key columns: `id` (UUID PK), `user_id` (FK $\to$ `user_accounts`, `ON DELETE CASCADE`), `type`, `title`, `body`, `link_url`, `is_read` (default `FALSE`), `created_at`.
+- Indexes: `idx_notifications_user_created (user_id, created_at DESC)` and partial index `idx_notifications_user_unread (user_id) WHERE is_read = FALSE`.
+
+### 5.4 `005_wallet_ledger_audit_and_security.sql` — Wallet Ledger, Withdrawals, Audit Logs & Email Verification
+- Extends `user_accounts` with `email_verified BOOLEAN NOT NULL DEFAULT FALSE`.
+- Adds `wallet_transactions`: immutable ledger recording `DEPOSIT`, `SESSION_PAYMENT`, `SESSION_PAYOUT`, `CANCELLATION_REFUND`, `WITHDRAWAL_REQUEST`, `WITHDRAWAL_REFUND` with `amount`, `balance_after`, `description`, and optional `reference_id`.
+- Adds `withdrawal_requests`: mentor payout withdrawal requests (`PENDING` | `APPROVED` | `REJECTED`) with `amount > 0`, `iban`, `account_holder_name`, `admin_note`, `reviewed_by`, `reviewed_at`.
+- Adds `audit_logs`: administrative action trail (`actor_id`, `action`, `target_type`, `target_id`, `metadata JSONB`, `ip_address`, `created_at`).

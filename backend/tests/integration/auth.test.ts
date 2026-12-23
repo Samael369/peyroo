@@ -39,13 +39,13 @@ describe('Integration — Auth, Cookies, CSRF, Redis Logout Revocation & Suspens
     expect(dupRes.status).toBe(409);
 
     // Cookie attributes check
-    const sessionCookie = Array.isArray(cookies)
-      ? cookies.find((c: string) => c.startsWith('peyroo_session='))
+    const jwtCookie = Array.isArray(cookies)
+      ? cookies.find((c: string) => c.startsWith('peyroo_jwt='))
       : undefined;
-    expect(sessionCookie).toBeDefined();
-    expect(sessionCookie).toContain('HttpOnly');
-    expect(sessionCookie).toContain('SameSite=Lax');
-    expect(sessionCookie).not.toContain('Max-Age');
+    expect(jwtCookie).toBeDefined();
+    expect(jwtCookie).toContain('HttpOnly');
+    expect(jwtCookie).toContain('SameSite=Lax');
+    expect(jwtCookie).toContain('Max-Age=86400');
 
     // Authenticated profile check works
     const meRes = await agent.get('/api/users/me');
@@ -60,7 +60,7 @@ describe('Integration — Auth, Cookies, CSRF, Redis Logout Revocation & Suspens
     // Replaying the old cookie after logout fails with 401 TOKEN_REVOKED
     const replayRes = await request(app)
       .get('/api/users/me')
-      .set('Cookie', sessionCookie!);
+      .set('Cookie', jwtCookie!);
     expect(replayRes.status).toBe(401);
     expect(replayRes.body.error.code).toBe('TOKEN_REVOKED');
   });

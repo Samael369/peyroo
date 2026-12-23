@@ -27,7 +27,7 @@ interface UserRow {
 
 export async function authGuard(req: Request, _res: Response, next: NextFunction): Promise<void> {
   try {
-    let token: string | undefined = req.cookies?.peyroo_session;
+    let token: string | undefined = req.cookies?.peyroo_jwt;
     if (!token) {
       const authHeader = req.get('Authorization');
       if (authHeader?.startsWith('Bearer ')) {
@@ -41,7 +41,11 @@ export async function authGuard(req: Request, _res: Response, next: NextFunction
 
     let claims: JwtClaims;
     try {
-      claims = jwt.verify(token, env.JWT_SECRET) as JwtClaims;
+      claims = jwt.verify(token, env.JWT_SECRET, {
+        algorithms: ['HS256'],
+        issuer: 'peyroo-api',
+        audience: 'peyroo-web',
+      }) as JwtClaims;
     } catch {
       throw new UnauthorizedError('INVALID_TOKEN', 'نشست کاربری شما معتبر نیست یا منقضی شده است.');
     }

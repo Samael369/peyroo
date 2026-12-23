@@ -9,7 +9,7 @@ info:
 
     ### Conventions
     - **Content-Type:** `application/json; charset=utf-8`
-    - **Authentication:** `HttpOnly`, `Secure`, `SameSite=Lax` session cookie (`peyroo_session`) or Bearer JWT.
+    - **Authentication:** `HttpOnly`, `Secure`, `SameSite=Lax` JWT cookie (`peyroo_jwt`, `Max-Age=86400`) or Bearer JWT.
     - **CSRF Defense:** State-mutating SPA requests (`POST`, `PUT`, `PATCH`, `DELETE`) include `X-Requested-With: PeyrooApp` and validated `Origin`/`Referer` headers.
     - **Privacy (`NFR-005`):** External `meetingUrl` values are withheld from public endpoints and disclosed exclusively to confirmed session participants (`booking.status == 'CONFIRMED'`).
     - **Error Envelope (`NFR-012`):** All `4xx`/`5xx` responses follow the standard `ErrorResponse` schema.
@@ -69,7 +69,7 @@ paths:
       tags:
         - Authentication
       summary: Authenticate user and issue session cookie
-      description: Verifies credentials and issues an `HttpOnly; Secure; SameSite=Lax` session cookie (`peyroo_session`).
+      description: Verifies credentials and issues an `HttpOnly; Secure; SameSite=Lax; Max-Age=86400` JWT cookie (`peyroo_jwt`).
       operationId: loginUser
       requestBody:
         required: true
@@ -82,7 +82,7 @@ paths:
           description: Authentication succeeded.
           headers:
             Set-Cookie:
-              description: Session cookie (`peyroo_session=...; HttpOnly; Secure; SameSite=Lax`)
+              description: JWT cookie (`peyroo_jwt=...; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`)
               schema:
                 type: string
           content:
@@ -399,7 +399,7 @@ paths:
         - Bookings
       summary: Initiate a 15-minute slot reservation and booking checkout
       description: |
-        Acquires an exclusive row lock (`SELECT ... FOR UPDATE`) on the target slot, validates self-booking prohibition (`auth.user.id != mentor_profile.user_id`) and minimum 2-hour notice, places the slot in `HELD` status, creates a `PENDING_PAYMENT` booking with a 15-minute TTL, stores the structured agenda, calculates the 10% platform commission, and returns the Mock Payment Gateway redirect URL.
+        Acquires an exclusive row lock (`SELECT ... FOR UPDATE`) on the target slot, validates self-booking prohibition (`auth.user.id != mentor_profile.user_id`) and minimum 2-hour notice, places the slot in `HELD` status, creates a `PENDING_PAYMENT` booking with a 15-minute TTL, stores the structured agenda, calculates the 5% platform commission, and returns the Mock Payment Gateway redirect URL.
       operationId: createBooking
       security:
         - cookieAuth: []
@@ -638,7 +638,7 @@ paths:
       tags:
         - Administration
       summary: Retrieve itemized financial ledger and commission totals
-      description: Administrator-only endpoint returning itemized payment/refund transactions alongside gross volume, collected 10% commission, and refund totals (`FR-028`).
+      description: Administrator-only endpoint returning itemized payment/refund transactions alongside gross volume, collected 5% commission, and refund totals (`FR-028`).
       operationId: getAdminFinancialLedger
       security:
         - cookieAuth: []
@@ -682,8 +682,8 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: peyroo_session
-      description: HttpOnly, Secure, SameSite=Lax session cookie issued upon login.
+      name: peyroo_jwt
+      description: HttpOnly, Secure, SameSite=Lax JWT cookie (Max-Age=86400) issued upon login.
     bearerAuth:
       type: http
       scheme: bearer
@@ -1490,7 +1490,7 @@ components:
         platformCommission:
           type: integer
           minimum: 0
-          description: 10% platform commission (`FR-017`).
+          description: 5% platform commission (`FR-017`).
           example: 50000
         totalAmount:
           type: integer
