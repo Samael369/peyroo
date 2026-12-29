@@ -15,6 +15,7 @@ const envSchema = z.object({
   WEBHOOK_SIGNING_SECRET: z.string().min(16, 'WEBHOOK_SIGNING_SECRET must be at least 16 characters'),
   ALLOWED_ORIGINS: z.string().default('http://localhost:5173'),
   ENABLE_MOCK_GATEWAY: z.enum(['true', 'false']).optional(),
+  COOKIE_SECURE: z.enum(['true', 'false']).optional(),
   FRONTEND_DIST_DIR: z.string().optional().default(''),
 });
 
@@ -31,9 +32,17 @@ const enableMockGateway =
       ? false
       : parsed.data.NODE_ENV !== 'production';
 
+const cookieSecure =
+  parsed.data.COOKIE_SECURE === 'true'
+    ? true
+    : parsed.data.COOKIE_SECURE === 'false'
+      ? false
+      : parsed.data.NODE_ENV === 'production';
+
 export const env = {
   ...parsed.data,
   enableMockGateway,
+  cookieSecure,
   allowedOriginsList: parsed.data.ALLOWED_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

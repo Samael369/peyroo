@@ -13,7 +13,7 @@
 | Submission Item | Value |
 |---|---|
 | **Repository Link** | [https://github.com/Samael369/peyroo](https://github.com/Samael369/peyroo) |
-| **Live Deployment URL** | *Add Render HTTPS URL (or custom domain) after deployment* |
+| **Live Deployment URL** | *Add `https://<your-domain>` after VPS deployment* |
 | **Container Build** | Multi-stage non-root [Dockerfile](../../Dockerfile) serving `frontend/dist` + `/api/*` on a single origin |
 | **Test Evidence** | `npm test` (Vitest): **6 test files passed, 24 tests passed** (`0` failed, `0` skipped) |
 | **Build Evidence** | `backend`: `tsc` ✅ \| `frontend`: `tsc -b && vite build` ✅ |
@@ -46,26 +46,29 @@
 - **Architecture:** Modular Monolith (Node.js + Express + TypeScript) with **9 modules**: `identity`, `mentor`, `mentorApplication`, `slot`, `booking`, `payment`, `wallet`, `review`, `notification`.
 - **Frontend:** React + Vite + TypeScript + Tailwind CSS (Persian RTL), served from Express on the same origin in production.
 - **Database:** PostgreSQL (`001`–`005` migrations) with ACID transactions, `SELECT ... FOR UPDATE`, partial unique indexes, and `btree_gist` exclusion constraints for overlap-free mentor slots.
-- **Redis:** 15-minute slot hold locks (`SET NX EX 900`), JWT logout revocation blacklist (`auth:revoked:<jti>`), rate limiting, and short-lived email/password tokens (Upstash Redis in production; `ioredis-mock` in local dev/test).
+- **Redis:** 15-minute slot hold locks (`SET NX EX 900`), JWT logout revocation blacklist (`auth:revoked:<jti>`), rate limiting, and short-lived email/password tokens (self-hosted `redis:7-alpine` in Docker Compose for production; `ioredis-mock` in local dev/test).
 - **Commission Policy:** **5%** platform commission (`Math.round(sessionRate * 0.05)`) enforced in `backend/src/modules/booking/domain/policies.ts`.
 
 ---
 
-## 3. Public Deployment Guide (Render + Neon + Upstash)
+## 3. Public Deployment Guide (Linux VPS + Docker Compose + Caddy)
 
-1. **Neon (PostgreSQL):** Create a database and copy `DATABASE_URL`.
-2. **Upstash (Redis):** Create a Redis instance and copy `REDIS_URL` (`rediss://...`).
-3. **Render (Web Service):** Connect the GitHub repository (Render detects the root `Dockerfile`).
-4. **Set Environment Variables on Render:**
-   - `NODE_ENV=production`
-   - `DATABASE_URL=<neon-connection-string>`
-   - `REDIS_URL=<upstash-rediss-url>`
-   - `JWT_SECRET=<strong-random-secret-32+-chars>`
-   - `WEBHOOK_SIGNING_SECRET=<strong-random-secret-32+-chars>`
-   - `ALLOWED_ORIGINS=https://<your-render-url>` (update when attaching custom domain)
-   - `ENABLE_MOCK_GATEWAY=true`
-5. **Run Migrations & Seed:** Execute `node dist/infrastructure/db/migrate.js` and optionally seed demo data against Neon.
-6. **Custom Domain (Optional, after live verification):** Add your domain in Render → **Custom Domains**, copy the provided DNS records to your domain registrar/CDN, wait for automatic HTTPS certificate issuance, and update `ALLOWED_ORIGINS`.
+1. **DNS Record:** Point your domain's `A` record to the server's public IP address and ensure ports `22`, `80`, and `443` are open.
+2. **Server Setup:** Install Docker & Docker Compose on the Ubuntu VPS (and create a 2 GiB swap file if the server has 1 GiB RAM).
+3. **Clone & Configure `.env`:**
+   - Clone the repository and copy `.env.production.example` to `.env`.
+   - Set `DOMAIN`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `WEBHOOK_SIGNING_SECRET`, and `ENABLE_MOCK_GATEWAY=true`.
+   - `docker-compose.yml` automatically configures `DATABASE_URL`, `REDIS_URL`, `ALLOWED_ORIGINS=https://${DOMAIN}`, `COOKIE_SECURE=true`, and automated HTTPS certificates via **Caddy**.
+4. **Start Services:**
+   ```bash
+   docker compose up -d --build
+   ```
+5. **Run Migrations & Seed:**
+   ```bash
+   docker compose exec app node dist/infrastructure/db/migrate.js
+   docker compose exec app node dist/infrastructure/db/seed.js
+   ```
+6. **Verify:** Open `https://<your-domain>` and `https://<your-domain>/api/health`.
 
 ---
 

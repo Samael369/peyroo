@@ -14,7 +14,7 @@ function createRedisClient(): Redis {
   if (env.NODE_ENV === 'production') {
     throw new Error('REDIS_URL is required in production environment.');
   }
-  // shortcut: in-process ioredis-mock for local P2 dev/test; switch to REDIS_URL (Upstash) in P3
+  // shortcut: in-process ioredis-mock for local dev/test; production sets REDIS_URL (Docker Compose Redis or managed Redis)
   return new (RedisMock as unknown as new () => Redis)();
 }
 

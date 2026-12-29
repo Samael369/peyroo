@@ -50,7 +50,7 @@ const COOKIE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: 'lax' as const,
-  secure: env.NODE_ENV === 'production',
+  secure: env.cookieSecure,
   path: '/',
   maxAge: COOKIE_MAX_AGE_MS,
 };
@@ -210,7 +210,7 @@ usersRouter.patch('/me/active-mode', authGuard, validate({ body: activeModeSchem
     res.cookie('peyroo_mode', data.activeMode, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: env.NODE_ENV === 'production',
+      secure: env.cookieSecure,
       path: '/',
       maxAge: COOKIE_MAX_AGE_MS,
     });

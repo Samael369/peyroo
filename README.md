@@ -205,7 +205,7 @@ The technology stack is selected based on academic feasibility, type safety, low
 | **Authentication** | **Stateless JWT in HttpOnly, Secure Cookies** | Protection against client-side XSS token theft, supported by server-side Origin validation and status lookups. |
 | **Background Processing**| **Embedded In-Process Scheduler** | Periodic 60s interval runner with PostgreSQL `pg_try_advisory_xact_lock` for multi-instance safety. |
 | **Payment Integration** | **Mock Payment Gateway Simulator** | Simulates external card checkout, redirects, and signed HMAC-SHA256 webhooks without real banking liabilities. |
-| **Hosting & Deployment**| **Docker Container on PaaS (Render / Railway / Fly.io)** | HTTPS-enabled public web service running within standard free-tier allocations ($0.00/mo operating cost). |
+| **Hosting & Deployment**| **Docker Compose on Linux VPS + Caddy** | Single-origin container stack (`app`, `postgres`, `redis`, `caddy`) with automatic Let's Encrypt HTTPS certificates. |
 
 ---
 
@@ -214,7 +214,7 @@ The technology stack is selected based on academic feasibility, type safety, low
 ### Prerequisites
 - **Node.js 20+ LTS** (verified with Node v22.15.0)
 - **PostgreSQL 15+** running locally (with `btree_gist` extension support)
-- **Redis** optional locally (leave `REDIS_URL=` empty in `backend/.env` to use `ioredis-mock`, or set `REDIS_URL` to a live Redis/Upstash instance)
+- **Redis** optional locally (leave `REDIS_URL=` empty in `backend/.env` to use `ioredis-mock`, or set `REDIS_URL` to a live Redis instance)
 
 ### 1. Backend Setup, Migration & Seed
 ```powershell

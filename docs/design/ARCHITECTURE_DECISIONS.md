@@ -60,7 +60,7 @@ We select a **Relational Database Management System (PostgreSQL)** utilizing ACI
 - **Positive:**
   - Deterministic prevention of double-booking: When a mentee initiates a booking, the target slot row is locked during the transaction. Competing requests block or fail immediately with HTTP 409 Conflict.
   - Native relational constraints (foreign keys, check constraints, unique constraints) guarantee referential integrity at the storage layer.
-  - Excellent tooling, widespread industry adoption, and free-tier managed cloud availability (e.g., Supabase, Neon, Render PostgreSQL).
+  - Excellent tooling, widespread industry adoption, and straightforward deployment via Docker (`postgres:16-alpine`) or managed cloud services.
 - **Negative / Mitigations:**
   - Row locking creates brief serialization on the specific slot row being booked. *Mitigation:* Locks are held only for the duration of the reservation creation transaction (a few milliseconds), not during the 15-minute checkout window.
 
@@ -167,7 +167,7 @@ Two runtime mechanisms benefit from low-latency TTL-backed ephemeral state along
 Introduce **Redis** via `ioredis` for:
 - Ephemeral 15-minute slot holds (`slot:hold:<slotId>`, 900-second TTL) paired with PostgreSQL `SELECT ... FOR UPDATE` and `uq_active_booking_per_slot` as the durable source of truth.
 - JWT `jti` revocation blacklist (`auth:revoked:<jti>`) bound to the remaining token TTL upon `POST /api/auth/logout`.
-- For local Presentation 2 development without Docker/Redis installed, `REDIS_URL` may remain unset to use an in-process `ioredis-mock` client; Presentation 3 cloud deployment connects `REDIS_URL` to managed Upstash Redis over TLS.
+- For local Presentation 2 development without Docker/Redis installed, `REDIS_URL` may remain unset to use an in-process `ioredis-mock` client; Presentation 3 production deployment connects `REDIS_URL` to the self-hosted `redis:7-alpine` container defined in `docker-compose.yml` (or a managed Redis instance).
 
 ### Consequences
 - **Positive:**

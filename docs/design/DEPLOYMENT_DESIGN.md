@@ -3,18 +3,18 @@
 **Project Working Title:** Peyroo (پیرو)  
 **Academic Course:** Software Analysis and Design (SSAD) | Fall 1405  
 **Document Identifier:** `docs/design/DEPLOYMENT_DESIGN.md`  
-**Status:** `[BASELINE - STAGE 06]`  
-**Date:** Aban 1405 / November 2026  
-**Document Version:** 1.0  
+**Status:** `[UPDATED - DOCKER COMPOSE / VPS]`  
+**Date:** Dey 1405 / December 2026  
+**Document Version:** 2.0  
 
 ---
 
 ## 1. Overview & Deployment Philosophy
 
-In accordance with the academic constraints documented in [`ASSIGNMENT_ANALYSIS.md`](file:///c:/Users/r/Desktop/peyroo/docs/assignment/ASSIGNMENT_ANALYSIS.md), the deployment architecture is designed to:
-1. Provide a public **HTTPS** endpoint accessible worldwide for milestone demonstrations (Presentation 2 and Presentation 3).
-2. Operate comfortably within **free-tier resource allocations** without incurring financial hosting liability.
-3. Eliminate operational complexity by avoiding multi-cluster Kubernetes orchestration, distributed message brokers, or external caching tiers that add failure modes without serving stated functional requirements.
+In accordance with the academic constraints documented in [`ASSIGNMENT_ANALYSIS.md`](../assignment/ASSIGNMENT_ANALYSIS.md), the deployment architecture is designed to:
+1. Provide a public **HTTPS** endpoint on a custom domain accessible worldwide for milestone demonstrations and final defense (Presentation 3).
+2. Operate self-contained on a **single Linux VPS** using `docker-compose.yml`, avoiding third-party PaaS verification barriers (Render, Neon, Upstash) and idle cold starts.
+3. Eliminate operational complexity by avoiding multi-cluster Kubernetes orchestration or distributed message brokers while running `caddy`, `app`, `postgres`, and `redis` inside one isolated Docker network.
 
 ---
 
@@ -24,34 +24,39 @@ In accordance with the academic constraints documented in [`ASSIGNMENT_ANALYSIS.
 deploymentDiagram
     actor UserClient as Web Browser (Desktop / Mobile)
     
-    node CDN as Edge / Reverse Proxy (Cloudflare / Platform Ingress) {
-        artifact SSLCert as TLS 1.3 HTTPS Certificate
-        artifact StaticAssets as Pre-rendered Web Client Assets (SPA)
-    }
+    node VPS as Linux VPS Host (Ubuntu 22.04/24.04 + Docker Compose) {
+        node ProxyContainer as caddy (caddy:2-alpine) {
+            artifact SSLCert as Automated Let's Encrypt TLS Certificate
+        }
 
-    node ApplicationServer as Web Application Host (Render / Railway / Fly.io) {
-        component BackendService as Node.js / TypeScript App Process
-        component EmbeddedScheduler as In-Process Background Scheduler
-    }
+        node AppContainer as app (Multi-stage Node 22 Dockerfile) {
+            component FrontendAssets as Built SPA Static Assets (frontend/dist)
+            component BackendService as Express + TypeScript API (:4000)
+            component EmbeddedScheduler as In-Process Maintenance Timer
+        }
 
-    node DatabaseHost as Managed Relational Database (Neon / Supabase / Render Postgres) {
-        database PostgreSQL as PostgreSQL 15+ Instance
+        node DatabaseContainer as postgres (postgres:16-alpine) {
+            database PostgreSQL as PostgreSQL 16 (pg_data volume)
+        }
+
+        node RedisContainer as redis (redis:7-alpine) {
+            database Redis as Redis 7 (redis_data volume, AOF)
+        }
     }
 
     node ExternalServices as External Infrastructure Interfaces {
-        component MockBankSimulator as Mock Banking Gateway Service
-        component VideoProvider as External Video Servers (Google Meet / Zoom)
+        component MockBankSimulator as Mock Payment Gateway Routes (/api/mock-gateway)
+        component VideoProvider as External Video Servers (Jitsi / Google Meet)
     }
 
-    UserClient -->|HTTPS :443| CDN
-    CDN -->|Reverse Proxy / Static Cache| UserClient
-    CDN -->|Forward API Traffic :443| BackendService
+    UserClient -->|HTTPS :443 / HTTP :80| ProxyContainer
+    ProxyContainer -->|Reverse Proxy :4000| AppContainer
 
-    BackendService -->|Encrypted TCP / SSL Connection Pool :5432| PostgreSQL
-    EmbeddedScheduler -->|Executes 60s Expiration & Completion Tasks| PostgreSQL
+    BackendService -->|Internal Docker Network :5432| DatabaseContainer
+    BackendService -->|Internal Docker Network :6379| RedisContainer
+    EmbeddedScheduler -->|Periodic Expiration & Settlement Tasks| DatabaseContainer
 
-    UserClient <-->|Redirect Checkout & Callback :443| MockBankSimulator
-    MockBankSimulator -->|Signed Webhook Callback /api/payments/callback| BackendService
+    AppContainer --- MockBankSimulator
     UserClient -.->|User Joins Session Meeting URL| VideoProvider
 ```
 
@@ -59,46 +64,44 @@ deploymentDiagram
 
 ## 3. Node Specifications & Component Allocation
 
-### 3.1 Edge / Presentation Tier (Client Delivery)
-- **Role:** Delivers static web application bundles (HTML, CSS, compiled JavaScript) and terminates public TLS/HTTPS.
-- **Hosting Candidates:** Vercel, Netlify, Cloudflare Pages, or bundled directly from the backend server using static file middleware.
-- **Port / Protocol:** HTTPS (Port 443) using modern TLS 1.2 / 1.3 ciphers.
+### 3.1 Edge / Reverse Proxy Tier (`caddy`)
+- **Role:** Terminates public TLS/HTTPS on ports `80` and `443`, redirects HTTP to HTTPS, automatically provisions and renews Let's Encrypt certificates for `DOMAIN`, and proxies traffic to `app:4000`.
+- **Persistence:** Stores TLS certificates and state in named volumes `caddy_data` and `caddy_config`.
+- **Port / Protocol:** HTTP (80) and HTTPS (443).
 
-### 3.2 Application Server Tier (Modular Monolith)
-- **Role:** Executes backend API routes, business logic, transaction coordination, and background timers.
-- **Container / Runtime:** Standard Docker container running Node.js 20+ LTS runtime or equivalent modern web server.
-- **Memory Allocation:** Minimum 512 MiB RAM (standard free tier on Render, Railway, or Fly.io).
-- **Background Worker Co-location:** The background task scheduler executes within the same application process as an asynchronous interval timer (ADR-004), eliminating the cost and complexity of a separate worker container.
+### 3.2 Application Server Tier (`app`)
+- **Role:** Executes backend API routes, serves built React + Vite static assets (`frontend/dist`) on a single origin, coordinates ACID transactions, and runs periodic background maintenance.
+- **Container / Runtime:** Multi-stage non-root Node.js 22 (`node:22-bookworm-slim`) image built from the root [Dockerfile](../../Dockerfile) with `/api/health` healthcheck.
+- **Memory Allocation:** ~150–300 MiB runtime (recommended VPS: 2 GiB RAM; 1 GiB RAM works with a 2 GiB swap file during image build).
+- **Network Exposure:** Exposed only internally (`expose: ["4000"]`) to the `caddy` container; not reachable directly from the public internet.
 
-### 3.3 Database Tier (Relational Storage)
-- **Role:** Persistent ACID storage, relational constraints, and row-level lock coordinator.
-- **Engine:** PostgreSQL 15+ with SSL connection enforcement (`sslmode=require`).
-- **Connection Management:** Connection pooling (5 to 10 connections) configured to prevent exhausting free-tier connection limits (typically 20–50 connections on Neon/Supabase/Render).
+### 3.3 Database Tier (`postgres`)
+- **Role:** Persistent ACID storage, relational constraints (`btree_gist` exclusion constraints, partial unique indexes), and row-level lock coordinator.
+- **Engine:** `postgres:16-alpine` with healthcheck (`pg_isready`) and persistent volume `pg_data`.
+- **Migrations:** Executed explicitly after container startup via `docker compose exec app node dist/infrastructure/db/migrate.js`.
 
-### 3.4 Mock Payment Gateway Interface
-- **Role:** Simulates external bank card processing, transaction receipts, and signed webhook callbacks.
-- **Deployment Option:** Deployed as a dedicated standalone route group within the Peyroo application (`/mock-gateway`) or as an independent lightweight mock micro-service to clearly demonstrate inter-system HTTP redirection and webhook decoupling.
+### 3.4 Ephemeral Cache & Revocation Tier (`redis`)
+- **Role:** 15-minute slot hold locks (`SET NX EX 900`), JWT logout revocation blacklist (`auth:revoked:<jti>`), rate limiting, and short-lived reset tokens.
+- **Engine:** `redis:7-alpine` with AOF persistence (`--appendonly yes`), healthcheck (`redis-cli ping`), and persistent volume `redis_data`.
+
+### 3.5 Mock Payment Gateway Interface
+- **Role:** Simulates external bank card processing, transaction receipts, and signed HMAC-SHA256 webhook callbacks.
+- **Deployment Option:** Enabled via `ENABLE_MOCK_GATEWAY=true` inside the application container for academic demonstration without live banking permits.
 
 ---
 
-## 4. Hosting Feasibility, Resource Estimation & Operational Targets
+## 4. Operational Configuration & Targets
 
-In compliance with the **Hosting & Financial Transparency** requirements of the SSAD Fall 1405 syllabus:
+| Component | Image / Build | Internal / Public Ports | Persistent Volume |
+|---|---|---|---|
+| **Reverse Proxy (`caddy`)** | `caddy:2-alpine` | Public `80`, `443` | `caddy_data`, `caddy_config` |
+| **Application (`app`)** | Root `Dockerfile` (Node 22) | Internal `4000` only | — (stateless) |
+| **Relational DB (`postgres`)** | `postgres:16-alpine` | Internal `5432` only | `pg_data` |
+| **Cache (`redis`)** | `redis:7-alpine` | Internal `6379` only | `redis_data` |
 
-### 4.1 Target vs. SLA Classification
-- **Performance Target:** The $\le 500$ ms latency metric is an internal architectural design objective for indexed database queries and cached read operations under simulated academic loads. It is **not** a commercially verified SLA and does not account for external internet transit jitter.
-- **Availability Target:** Continuous public availability during review milestones is an operational objective. Commercial free-tier providers offer zero uptime SLAs; occasional compute sleeping occurs after 15 minutes of inactivity.
-- **Financial Cost Estimate:** The **$0.00 / month** projection is an architectural feasibility estimate based on published free-tier allowances. It is subject to third-party policy changes.
+### 4.1 Environment Configuration
+- All secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `WEBHOOK_SIGNING_SECRET`) and `DOMAIN` are provided via a server-local `.env` file based on [`.env.production.example`](../../.env.production.example) and never committed to Git.
+- `ALLOWED_ORIGINS` is derived from `https://${DOMAIN}` and `COOKIE_SECURE` is enforced as `"true"` for HTTPS cookie security.
 
-| Platform / Resource | Free-Tier Specification (Estimated) | Projected Consumption for Peyroo MVP | Financial Cost Estimate |
-|---|---|---|:---:|
-| **Web Server (Render / Railway / Fly.io)** | 512 MiB RAM, 0.1–0.5 vCPU, ~500 active hours/month. | Single web process consumes ~120 MiB RAM under load; subject to idle spin-down. | **$0.00 / month (Estimated)** |
-| **Relational DB (Neon / Supabase)** | 0.5 GiB storage, 10–20 pooled connections, compute auto-pause. | Peyroo schema and 1,000 test bookings require $< 25$ MiB storage. Max 5 connections in pool. | **$0.00 / month (Estimated)** |
-| **Ephemeral Cache (Upstash Redis)** | 256 MiB storage, 500K commands/month free tier, TLS (`rediss://`). | Stores short-lived 15-min slot hold keys (`NX EX 900`) and revoked JWT `jti` keys ($< 1$ MiB). | **$0.00 / month (Estimated)** |
-| **SSL / HTTPS Certificates** | Automated Let's Encrypt certificates managed by PaaS. | Wildcard or subdomain certificate at platform domain (`*.onrender.com` or custom domain). | **$0.00 / month** |
-| **Outbound Bandwidth** | ~100 GiB / month. | Estimated demo consumption $< 5$ GiB / month. | **$0.00 / month** |
-| **Total Estimated Operating Cost** | — | — | **$0.00 / month (Academic Estimate)** |
-
-### 4.2 Cold-Start Handling Strategy
-Free-tier compute instances (e.g., Render Web Services) spin down after 15 minutes of inactivity, introducing a **30 to 50-second cold start** on the initial HTTP request.
-- **Evaluation Handling:** Prior to formal course evaluations and presentation defense sessions, team members will execute a lightweight ping script or open the web URL 2 minutes in advance to pre-warm the container and eliminate latency during live evaluator interaction.
+### 4.2 Cold-Start & Availability
+- Unlike sleeping free-tier PaaS services, the Docker Compose VPS stack stays continuously running (`restart: unless-stopped`), eliminating 30–50 second cold starts during live defense presentations.
