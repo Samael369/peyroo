@@ -69,6 +69,6 @@ This matrix establishes complete bidirectional traceability linking the approved
 | `NFR-008` | Concurrency Lock Reliability | Pessimistic `SELECT ... FOR UPDATE` row locks | `WORKFLOW_AND_TRANSACTION_DESIGN.md` §2 |
 | `NFR-009` | Payment Ledger Integrity | Auditable `payment_transactions` log with linked refunds | `DATABASE_DESIGN.md` §3.6 |
 | `NFR-010` | Non-Destructive Audit Trail | Soft updates (`CANCELLED`, `REFUNDED`), no physical `DELETE` | `DATABASE_DESIGN.md` §1 |
-| `NFR-011` | Public HTTPS Deployment Target | Containerized PaaS deployment (Render / Railway / Fly.io) | `DEPLOYMENT_DESIGN.md` §2 |
+| `NFR-011` | Public HTTPS Deployment Target | Docker Compose + Caddy HTTPS on Linux VPS ([`https://peyroo.ir`](https://peyroo.ir)) | `DEPLOYMENT_DESIGN.md` §2 |
 | `NFR-012` | Error Feedback Clarity | Standardized JSON error response envelope across all endpoints | `API_DESIGN.md` §1.2 |
 | `NFR-016` | Separation of Concerns (SoC) | 4-layer architecture within each module of Modular Monolith | `ARCHITECTURE_DESIGN.md` §2 |

@@ -3,7 +3,7 @@
 **Academic Course:** Software Analysis and Design (SSAD) | Fall 1405  
 **Milestone:** Presentation 3 — Final MVP, Deployment & Defense (**55 Points**)  
 **Document Identifier:** `docs/assignment/PRESENTATION_3_SUBMISSION.md`  
-**Status:** `[READY FOR P3 DEPLOYMENT & DEFENSE]`  
+**Status:** `[DEPLOYED - LIVE AT HTTPS://PEYROO.IR]`  
 **Date:** Dey 1405 / December 2026
 
 ---
@@ -13,7 +13,7 @@
 | Submission Item | Value |
 |---|---|
 | **Repository Link** | [https://github.com/Samael369/peyroo](https://github.com/Samael369/peyroo) |
-| **Live Deployment URL** | *Add `https://<your-domain>` after VPS deployment* |
+| **Live Deployment URL** | [https://peyroo.ir](https://peyroo.ir) (`GET /api/health`) |
 | **Container Build** | Multi-stage non-root [Dockerfile](../../Dockerfile) serving `frontend/dist` + `/api/*` on a single origin |
 | **Test Evidence** | `npm test` (Vitest): **6 test files passed, 24 tests passed** (`0` failed, `0` skipped) |
 | **Build Evidence** | `backend`: `tsc` ✅ \| `frontend`: `tsc -b && vite build` ✅ |
@@ -68,7 +68,7 @@
    docker compose exec app node dist/infrastructure/db/migrate.js
    docker compose exec app node dist/infrastructure/db/seed.js
    ```
-6. **Verify:** Open `https://<your-domain>` and `https://<your-domain>/api/health`.
+6. **Verify:** Open [`https://peyroo.ir`](https://peyroo.ir) and [`https://peyroo.ir/api/health`](https://peyroo.ir/api/health).
 
 ---
 

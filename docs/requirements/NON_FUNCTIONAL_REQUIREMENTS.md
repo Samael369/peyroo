@@ -64,7 +64,7 @@ This specification defines the non-functional requirements (NFRs) governing the 
 ### `NFR-007`: API Response Latency
 - **Category:** Performance
 - **Description:** The backend API must process standard read and write requests efficiently under normal operating load.
-- **Measurable Criterion:** 95% of read requests (e.g., catalog search, user profiles, dashboard view) must respond within $\le 500$ ms at the server boundary under a simulated load of 20 concurrent users (accommodating free-tier cloud hosting constraints).
+- **Measurable Criterion:** 95% of read requests (e.g., catalog search, user profiles, dashboard view) must respond within $\le 500$ ms at the server boundary under a simulated load of 20 concurrent users (accommodating lightweight VPS hosting constraints).
 - **Verification:** Automated load test using k6, Artillery, or Apache Bench.
 
 ### `NFR-008`: Booking Lock Concurrency Performance
@@ -92,7 +92,7 @@ This specification defines the non-functional requirements (NFRs) governing the 
 ### `NFR-011`: Service Availability on Public Deployment
 - **Category:** Availability
 - **Description:** The public deployment must maintain continuous availability during academic review periods.
-- **Measurable Criterion:** The deployed web application must maintain $\ge 99.0\%$ uptime during the 7-day presentation evaluation window on an approved cloud platform (Render, Vercel, Railway, or Fly.io).
+- **Measurable Criterion:** The deployed web application must maintain $\ge 99.0\%$ uptime during the 7-day presentation evaluation window on the live HTTPS deployment (`https://peyroo.ir`, Linux VPS with Docker Compose + Caddy).
 - **Verification:** Continuous uptime ping monitor.
 
 ---

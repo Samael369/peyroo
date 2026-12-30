@@ -28,7 +28,7 @@ This document formalizes the key architectural decisions made for the **Peyroo M
 ## ADR-001: Architectural Style — Modular Monolith
 
 ### Context
-The platform requires clear separation of concerns across multiple domains (Identity, Slot Management, Booking, Financial Ledger, Reviews, Administration). In modern software engineering, architectures range from single monolithic applications to distributed microservices. The project is an academic semester software engineering delivery requiring deterministic end-to-end integration, high test reliability, and a live cloud deployment defense under free-tier resource limits.
+The platform requires clear separation of concerns across multiple domains (Identity, Slot Management, Booking, Financial Ledger, Reviews, Administration). In modern software engineering, architectures range from single monolithic applications to distributed microservices. The project is an academic semester software engineering delivery requiring deterministic end-to-end integration, high test reliability, and a live HTTPS deployment defense under modest VPS resource limits.
 
 ### Decision
 We will adopt a **Modular Monolith** architecture partitioned into strict domain modules following a 4-layer clean architecture pattern (Presentation, Application, Domain, Infrastructure).
@@ -50,7 +50,7 @@ We will adopt a **Modular Monolith** architecture partitioned into strict domain
 ### Context
 The platform mandates strict data integrity:
 1. Concurrency control: Two users must never be able to book the same availability slot simultaneously.
-2. Financial integrity: An auditable payment transaction ledger must record fees, 10% platform commission, and refund transactions with full traceability back to originating payments via `parent_transaction_id`.
+2. Financial integrity: An auditable payment transaction ledger must record fees, 5% platform commission, and refund transactions with full traceability back to originating payments via `parent_transaction_id`.
 3. NoSQL document stores provide eventual consistency and lack multi-document ACID transactions out-of-the-box, introducing race condition vulnerabilities during high-concurrency booking attempts.
 
 ### Decision
@@ -94,7 +94,7 @@ Implement a **Unified Account Model** where `Mentee` and `Mentor` are independen
 The system requires automated time-triggered operations:
 1. Releasing expired slot reservations after 15 minutes of non-payment.
 2. Transitioning confirmed bookings to `COMPLETED` once the scheduled slot `end_time` has elapsed.
-Introducing external distributed task queues (e.g., RabbitMQ, Celery, Redis BullMQ) adds external process dependencies, increases operational failure points, and exceeds free-tier memory allowances.
+Introducing external distributed task queues (e.g., RabbitMQ, Celery, Redis BullMQ) adds external process dependencies, increases operational failure points, and adds unnecessary memory overhead on a single VPS.
 
 ### Decision
 Utilize a lightweight **embedded in-process background task scheduler** (e.g., periodic interval runner executing optimized SQL polling queries every 60 seconds) protected by PostgreSQL non-blocking **transaction-level advisory locks (`pg_try_advisory_xact_lock`)** to prevent concurrent duplicate execution across multiple server instances.
@@ -137,12 +137,12 @@ Adopt **JSON Web Tokens (JWT)** or secure signed session tokens transmitted via 
 ## ADR-006: Financial Gateway Strategy — External Mock Banking Gateway Simulator with Webhooks
 
 ### Context
-To prove business viability and meet academic requirements, the platform requires an integrated monetization model (mentor session fee + 10% platform commission) and a realistic banking flow. However, connecting to live commercial payment gateways (Stripe, Zarinpal) introduces real-money liability, merchant legal verification, and dependency on external banking networks during live grading presentations.
+To prove business viability and meet academic requirements, the platform requires an integrated monetization model (mentor session fee + 5% platform commission) and a realistic banking flow. However, connecting to live commercial payment gateways (Stripe, Zarinpal) introduces real-money liability, merchant legal verification, and dependency on external banking networks during live grading presentations.
 
 ### Decision
 Implement a dedicated **Mock Payment Gateway Simulator** operating as an external service interface with real-world redirect and webhook callback mechanics.
 - Peyroo backend issues an authenticated transaction redirect URL to the Mock Gateway.
-- The simulator renders an interactive banking portal displaying the itemized total, mentor fee, and 10% Peyroo commission.
+- The simulator renders an interactive banking portal displaying the itemized total, mentor fee, and 5% Peyroo commission.
 - The simulator provides explicit "Simulate Successful Payment" and "Simulate Failed Payment" triggers.
 - The gateway sends an asynchronous signed webhook callback `POST /api/payments/callback` to finalize transactions in the immutable ledger.
 

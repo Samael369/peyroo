@@ -3,7 +3,7 @@
 > **Academic Course:** Software Analysis and Design (SSAD) | Fall 1405  
 > **Project Working Title:** Peyroo (پیرو)  
 > **Architectural Pattern:** Modular Monolith with Layered Clean Architecture  
-> **Status:** Stage 08 (Implementation & Testing — Presentation 2 Ready) | Preparing for Stage 09 (Deployment & Defense)
+> **Status:** Stage 09 (Deployed & Live — [https://peyroo.ir](https://peyroo.ir)) | Ready for Presentation 3 Defense
 
 ---
 
@@ -16,7 +16,7 @@ Inspired by platforms like ADPList and Airbnb, Peyroo replaces chaotic cold outr
 - **Standardized Availability Slots:** Mentors publish discrete availability windows (30, 45, or 60 minutes) with custom or default session rates and external meeting links.
 - **Mandatory Structured Agendas:** Mentees must define session goals, questions, and repository/portfolio links before booking.
 - **ACID Concurrency & 15-Minute Reservation Locks:** Pessimistic row-level locking (`SELECT ... FOR UPDATE`) and PostgreSQL partial unique indexing prevent double-booking race conditions while preserving full historical records.
-- **Demonstrated Revenue & Banking Integration:** An integrated **Mock Banking Gateway Simulator** with an auditable payment transaction ledger and automated **10% Peyroo platform commission** calculation.
+- **Demonstrated Revenue & Banking Integration:** An integrated **Mock Banking Gateway Simulator** with an auditable payment transaction ledger and automated **5% Peyroo platform commission** calculation.
 - **Strict Data Confidentiality:** External video URLs (Google Meet / Zoom) and session agendas are strictly masked and disclosed exclusively to authorized session participants once the booking is in `CONFIRMED` status.
 
 ---
@@ -35,7 +35,7 @@ This repository strictly follows a formal 9-stage academic software engineering 
 | **Stage 06** | **System Design & Architecture** | `[APPROVED]` | Architecture, 6 ADRs, Components, PostgreSQL ERD, REST API, Security: [`docs/design/`](./docs/design/) |
 | **Stage 07** | **UI/UX Design & Wireframing** | `[APPROVED]` | Design system tokens & interactive Persian RTL HTML prototypes: [`docs/design/ui/`](./docs/design/ui/) |
 | **Stage 08** | **Implementation & Unit Testing** | `[READY FOR P2]` | Modular backend (`backend/`), React + Vite UI (`frontend/`), Vitest/Supertest suite: [`PRESENTATION_2_SUBMISSION.md`](./docs/assignment/PRESENTATION_2_SUBMISSION.md) |
-| **Stage 09** | **Verification, Deployment & Defense** | *Pending (P3)* | Reviews, Admin governance, Dockerfile, public HTTPS deployment & defense |
+| **Stage 09** | **Verification, Deployment & Defense** | `[LIVE / DEPLOYED]` | Reviews, Admin governance, Docker Compose + Caddy HTTPS deployment at [https://peyroo.ir](https://peyroo.ir) |
 
 ---
 
@@ -54,7 +54,7 @@ This repository strictly follows a formal 9-stage academic software engineering 
 
 ## 4. High-Level System Architecture
 
-Peyroo is architected as a **Modular Monolith** organized into 8 highly cohesive domain components. The system enforces a strict 4-layer dependency model (Presentation $\to$ Application $\to$ Domain $\to$ Infrastructure) running within a single unified process for deterministic testing and free-tier cloud deployment feasibility:
+Peyroo is architected as a **Modular Monolith** organized into highly cohesive domain components. The system enforces a strict 4-layer dependency model (Presentation $\to$ Application $\to$ Domain $\to$ Infrastructure) running within a single unified process for deterministic testing and lightweight containerized VPS deployment:
 
 ```mermaid
 flowchart TB
@@ -179,7 +179,7 @@ All software engineering documentation is version-controlled in clean Markdown u
 - [`docs/design/API_DESIGN.md`](./docs/design/API_DESIGN.md): Complete RESTful API contract across 8 modules with request/response schemas and standardized error envelopes.
 - [`docs/design/SECURITY_DESIGN.md`](./docs/design/SECURITY_DESIGN.md): Defense-in-depth CSRF/XSS, Argon2id/bcrypt hashing, real-time suspension checks, and meeting link masking.
 - [`docs/design/WORKFLOW_AND_TRANSACTION_DESIGN.md`](./docs/design/WORKFLOW_AND_TRANSACTION_DESIGN.md): Concurrency locking, payment vs expiration race condition resolution, and transaction isolation.
-- [`docs/design/DEPLOYMENT_DESIGN.md`](./docs/design/DEPLOYMENT_DESIGN.md): Physical deployment topology, containerized hosting feasibility, free-tier limits, and cold-start handling.
+- [`docs/design/DEPLOYMENT_DESIGN.md`](./docs/design/DEPLOYMENT_DESIGN.md): Physical deployment topology, Docker Compose + Caddy HTTPS architecture, and VPS operational configuration.
 - [`docs/design/DESIGN_TRACEABILITY_MATRIX.md`](./docs/design/DESIGN_TRACEABILITY_MATRIX.md): Bidirectional traceability linking requirements to components, database tables, and API operations.
 - [`docs/design/DESIGN_VALIDATION_REPORT.md`](./docs/design/DESIGN_VALIDATION_REPORT.md): Formal verification report confirming cross-stage consistency.
 - [`docs/design/DESIGN_REVIEW_AND_CORRECTION_REPORT.md`](./docs/design/DESIGN_REVIEW_AND_CORRECTION_REPORT.md): Audit report detailing the 11 audited issues and their architectural resolutions.
@@ -194,7 +194,7 @@ All software engineering documentation is version-controlled in clean Markdown u
 
 ## 7. Technology Stack Baseline
 
-The technology stack is selected based on academic feasibility, type safety, low operational overhead, and free-tier hosting capability:
+The technology stack is selected based on academic feasibility, type safety, low operational overhead, and lightweight containerized deployment:
 
 | Tier / Function | Selected Technology | Rationale & Trade-Off |
 |---|---|---|
